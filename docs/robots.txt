@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://tiandideer.github.io/suke-acrylic/sitemap.xml
