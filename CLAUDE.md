@@ -8,4 +8,8 @@
 - Translated overview pages come from `content/languages.py`.
 - Images: WebP, `name.webp` (1400 px) and `name-s.webp` (700 px) in `docs/assets/img/`.
 - Colours: navy #172b63, blue #2563eb, ice #a9d4ee. Font: Archivo, self-hosted.
+- Top menu holds only Products, Resources and About. Applications and Blog live in the footer (owner's decision).
+- The amber blue-light sheet is the flagship. On the homepage, do not show transmission for either blue-light sheet.
+- Homepage copy: each line says what the sheet is good at or where it is used. No filler.
+- Email is the preferred contact. Samples go only to companies with a stated use.
 - Check phone width (390 px) and desktop before finishing.
