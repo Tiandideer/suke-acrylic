@@ -5,7 +5,9 @@ from html import escape as e
 from pathlib import Path
 ROOT = Path(__file__).parent
 sys.path.insert(0, str(ROOT / "content"))
+from urllib.parse import quote
 from products import PRODUCTS, FAQ, GLOSSARY
+from languages import LANGS
 
 # Change this one line when the real domain is connected.
 SITE = "https://tiandideer.github.io/suke-acrylic"
@@ -16,28 +18,32 @@ BY = {p["slug"]: p for p in PRODUCTS}
 SERIES = list(dict.fromkeys(p["series"] for p in PRODUCTS))
 PAGES = []
 
-def articles():
+def articles(kind):
     out = []
-    for f in sorted((ROOT / "content/resources").glob("*.html")):
+    for f in sorted((ROOT / "content" / kind).glob("*.html")):
         head, body = f.read_text("utf8").split("\n---\n", 1)
         m = dict(l.split(": ", 1) for l in head.strip().splitlines())
-        out.append(dict(m, slug=f.stem, body=body, products=[s.strip() for s in m["products"].split(",")]))
+        out.append(dict(m, kind=kind, slug=f.stem, body=body, products=[s.strip() for s in m["products"].split(",")]))
     order = ["pmma-vs-polycarbonate-vs-polystyrene", "how-to-choose-led-diffuser-sheet", "what-is-a-light-guide-plate"]
     return sorted(out, key=lambda a: (-int(a["date"].replace("-", "")), order.index(a["slug"]) if a["slug"] in order else 9))
-ARTS = articles()
+ARTS, BLOG = articles("resources"), articles("blog")
+MAILTO = f"mailto:{MAIL}?subject={quote('Enquiry from your website')}&amp;body={quote(chr(10).join(['Product:', 'Thickness and size:', 'Quantity:', 'Destination:', '', 'What we are making:', '']))}"
 
 def img(name, alt, r="", sizes="(max-width:700px) 90vw, 45vw", lazy=True, cls=""):
     a = f"{r}assets/img/{name}"
     return f'<img src="{a}-s.webp" srcset="{a}-s.webp 700w, {a}.webp 1400w" sizes="{sizes}" alt="{e(alt)}"{" loading=lazy" if lazy else ""} decoding="async"{f" class={cls}" if cls else ""}>'
 
-def nav(r, here):
-    cols = "".join(f'<div><p>{s}</p>' + "".join(f'<a href="{r}{p["slug"]}.html">{e(p["short"])}</a>' for p in PRODUCTS if p["series"] == s) + "</div>" for s in SERIES[:3])
-    cols += '<div><p>PC and PS</p>' + "".join(f'<a href="{r}{p["slug"]}.html">{e(p["short"])}</a>' for p in PRODUCTS if p["series"] in SERIES[3:]) + f'<a href="{r}products.html">All products</a></div>'
-    links = "".join(f'<a href="{r}{h}.html"{" aria-current=page" if here == h else ""}>{t}</a>' for h, t in [("applications", "Applications"), ("resources", "Resources"), ("about", "About")])
+def nav(r, here, lang="en"):
+    item = lambda p: f'<a href="{r}{p["slug"]}.html"><img src="{r}assets/img/nav-{p["slug"]}.webp" width="56" height="56" alt="" loading="lazy"><span><b>{e(p["short"])}</b>{e(p["line"])}</span></a>'
+    cols = "".join(f'<div><p>{s}</p>' + "".join(item(p) for p in PRODUCTS if p["series"] == s) + "</div>" for s in SERIES[:3])
+    cols += '<div><p>PC and PS</p>' + "".join(item(p) for p in PRODUCTS if p["series"] in SERIES[3:]) + f'<a class="all" href="{r}products.html">View all products</a></div>'
+    cur = LANGS[lang]["name"] if lang in LANGS else "English"
+    langs = f'<a href="{r}index.html" lang="en" hreflang="en"{" aria-current=true" if lang == "en" else ""}>English</a>' + "".join(f'<a href="{r}{k}.html" lang="{l["tag"]}" hreflang="{l["tag"]}"{" aria-current=true" if k == lang else ""}>{l["name"]}</a>' for k, l in LANGS.items())
+    links = "".join(f'<a href="{r}{h}.html"{" aria-current=page" if here == h else ""}>{t}</a>' for h, t in [("applications", "Applications"), ("resources", "Resources"), ("blog", "Blog"), ("about", "About")])
     return f'''<a class="skip" href="#main">Skip to content</a>
 <header class="nav"><div class="nav-in"><a class="brand" href="{r}index.html"><img src="{r}assets/img/logo.webp" width="42" height="32" alt=""><span>SUKE Acrylic</span></a>
 <button class="burger" aria-expanded="false" aria-controls="menu" aria-label="Menu"><i></i><i></i></button>
-<nav id="menu" aria-label="Main"><button class="drop" aria-expanded="false" aria-controls="mega">Products</button><div class="mega" id="mega">{cols}</div>{links}</nav>
+<nav id="menu" aria-label="Main"><div class="dd"><button class="drop" aria-expanded="false" aria-controls="mega">Products</button><div class="mega" id="mega">{cols}</div></div>{links}<div class="dd lang"><button class="drop" aria-expanded="false" aria-controls="langs" aria-label="Language: {cur}"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="9" cy="9" r="7.2"/><path d="M1.8 9h14.4M9 1.8c4.4 4.6 4.4 9.8 0 14.4M9 1.8c-4.4 4.6-4.4 9.8 0 14.4"/></svg>{cur}</button><div class="langs" id="langs">{langs}</div></div></nav>
 <a class="btn dark" href="{r}contact.html">Get a quote</a></div></header>'''
 
 def footer(r):
@@ -46,8 +52,8 @@ def footer(r):
 {col("Products", [(p["slug"] + ".html", p["short"]) for p in PRODUCTS[:9]])}
 {col("Materials", [("clear-pmma-sheet.html", "PMMA"), ("polycarbonate-pc-sheet.html", "Polycarbonate (PC)"), ("polystyrene-ps-sheet.html", "Polystyrene (PS)"), ("technical-data.html", "Compare all")])}
 {col("Applications", [("applications.html#" + i, t) for i, t, *_ in APPS])}
-{col("Resources", [("resources.html", "Guides"), ("weight-calculator.html", "Weight calculator"), ("technical-data.html", "Technical data"), ("glossary.html", "Glossary"), ("faq.html", "FAQ")])}
-{col("Company", [("about.html", "About"), ("contact.html", "Contact"), ("contact.html?type=sample", "Request samples"), ("mailto:" + MAIL, "Email sales")])}
+{col("Resources", [("blog.html", "Blog"), ("resources.html", "Guides"), ("weight-calculator.html", "Weight calculator"), ("technical-data.html", "Technical data"), ("glossary.html", "Glossary"), ("faq.html", "FAQ")])}
+{col("Company", [("about.html", "About"), ("contact.html", "Contact"), ("contact.html?type=sample", "Request samples"), (MAILTO, "Email sales")])}
 </div><p class="big">The sheet that<br>shapes the light.</p>
 <div class="legal"><p>Nanjing Suke Photoelectric Technology Co., Ltd.<br>{ADDR}</p><p>{TEL_CN}<br>{TEL_AU}</p><p>© 2026 SUKE Acrylic</p></div></div></footer>'''
 
@@ -55,21 +61,22 @@ ORG = {"@type": "Organization", "@id": SITE + "/#org", "name": "SUKE Acrylic", "
        "description": "Manufacturer of extruded PMMA (acrylic), polycarbonate and polystyrene sheet in Nanjing, China.",
        "address": {"@type": "PostalAddress", "streetAddress": "No. 8 Jielin Road, Huatang Community, Lulang Town, Jiangning District", "addressLocality": "Nanjing", "addressRegion": "Jiangsu", "addressCountry": "CN"}}
 
-def page(path, title, desc, body, ld=(), here="", cls="", crumbs=(), mod=None):
+def page(path, title, desc, body, ld=(), here="", cls="", crumbs=(), mod=None, lang="en"):
     r = "../" * path.count("/")
     url = f"{SITE}/{'' if path == 'index.html' else path}"
     g = list(ld)
     if crumbs:
         g.append({"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": n, "item": f"{SITE}/{h}"} for i, (n, h) in enumerate([("Home", ""), *crumbs])]})
+    alt = "".join(f'<link rel="alternate" hreflang="{t}" href="{SITE}/{h}">' for t, h in [("en", ""), ("x-default", "")] + [(l["tag"], k + ".html") for k, l in LANGS.items()]) if path == "index.html" or lang != "en" else ""
     script = json.dumps({"@context": "https://schema.org", "@graph": g}, ensure_ascii=False).replace("</", "<\\/") if g else ""
     html = f'''<!DOCTYPE html>
-<html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{e(title)}</title><meta name="description" content="{e(desc)}"><link rel="canonical" href="{url}">
+<html lang="{LANGS[lang]["tag"] if lang in LANGS else "en-AU"}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{e(title)}</title><meta name="description" content="{e(desc)}"><link rel="canonical" href="{url}">{alt}
 <meta property="og:type" content="website"><meta property="og:site_name" content="SUKE Acrylic"><meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{url}"><meta property="og:image" content="{SITE}/assets/img/light-guide-about-2.webp">
-<link rel="icon" href="{r}assets/img/favicon.png"><link rel="preload" href="{r}assets/fonts/albert-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="{r}assets/img/favicon.png"><link rel="preload" href="{r}assets/fonts/archivo-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{r}assets/style.css">{f'<script type="application/ld+json">{script}</script>' if script else ''}
 <script>document.documentElement.classList.add("js")</script><script src="{r}assets/site.js" defer></script></head>
-<body class="{cls}">{nav(r, here)}
+<body class="{cls}">{nav(r, here, lang)}
 <main id="main">{body}</main>
 {footer(r)}</body></html>'''
     f = OUT / path; f.parent.mkdir(parents=True, exist_ok=True); f.write_text(html, "utf8")
@@ -89,11 +96,11 @@ APPS = [
 ]
 
 def cta(r="", h="Tell us what the light needs to do.", p="Send the size, thickness and quantity. We reply within 24 hours on working days."):
-    return f'<section class="cta"><div class="wrap"><h2>{h}</h2><p>{p}</p><div class="row"><a class="btn dark" href="{r}contact.html">Get a quote</a><a class="btn line" href="{r}contact.html?type=sample">Request samples</a></div></div></section>'
+    return f'<section class="cta"><div class="wrap"><h2>{h}</h2><p>{p}</p><div class="row"><a class="btn dark" href="{MAILTO}">Email {MAIL}</a><a class="btn line" href="{r}contact.html?type=sample">Request samples</a></div></div></section>'
 def pcard(p, r=""):
     return f'<a class="pcard" href="{r}{p["slug"]}.html">{img(p["img"] + "-" + p["cover"], p["name"], r, "(max-width:700px) 80vw, 30vw")}<span><b>{e(p["short"])}</b>{e(p["line"])}</span></a>'
 def acard(a, r="", c=""):
-    return f'<a class="acard {c}" href="{r}resources/{a["slug"]}.html">{img(a["image"], "", r)}<span><b>{e(a["title"])}</b>{e(a["summary"])}</span></a>'
+    return f'<a class="acard {c}" href="{r}{a["kind"]}/{a["slug"]}.html">{img(a["image"], "", r)}<span><b>{e(a["title"])}</b>{e(a["summary"])}</span></a>'
 def head(h, p, extra=""): return f'<div class="wrap phead"><h1>{h}</h1><p>{p}</p>{extra}</div>'
 def table(rows, hd=None):
     t = f"<thead><tr>{''.join(f'<th>{x}</th>' for x in hd)}</tr></thead>" if hd else ""
@@ -104,8 +111,13 @@ LAB = [("clear-pmma-sheet", "Clear", "Up to 93%", "≤ 1%", "Every LED stays vis
        ("prismatic-pmma-sheet", "Prismatic", "High", "Low", "Tiny prisms bend the light and cut glare."),
        ("frosted-pmma-sheet", "Frosted", "60–90%", "40–95%", "The points soften into a gentle glow."),
        ("pmma-diffuser-sheet", "Diffuser", "40–85%", "95–98%", "The LEDs merge. Colour stays true."),
-       ("opal-pmma-diffuser-sheet", "Opal", "40–50%", "95–99%", "One smooth surface. No visible source.")]
-steps = "".join(f'<article class="step" data-i="{i}"><h3>{n}</h3><p>{t}</p><dl><div><dt>Transmission</dt><dd>{a}</dd></div><div><dt>{"Glare" if n == "Prismatic" else "Haze"}</dt><dd>{b}</dd></div></dl><a href="{s}.html">See {n.lower()} sheet</a></article>' for i, (s, n, a, b, t) in enumerate(LAB))
+       ("opal-pmma-diffuser-sheet", "Opal", "40–50%", "95–99%", "One smooth surface. No visible source."),
+       ("blue-light-reflective-pmma-sheet", "Blue tint", "80–90%", (400, 460), "Filters blue light and keeps colours natural."),
+       ("blue-light-absorbing-pmma-sheet", "Amber tint", "", (400, 500), "Absorbs a wider band of blue light, with a warm tint.")]
+def labdata(n, a, b):
+    if isinstance(b, str): return f'<dl><div><dt>Transmission</dt><dd>{a}</dd></div><div><dt>{"Glare" if n == "Prismatic" else "Haze"}</dt><dd>{b}</dd></div></dl>'
+    return f'<dl><div><dt>Filters</dt><dd>{b[0]}–{b[1]} nm</dd></div>' + (f"<div><dt>Transmission</dt><dd>{a}</dd></div>" if a else "") + f'</dl><div class="spec" aria-hidden="true"><i style="left:{(b[0] - 380) / 4:.0f}%;width:{(b[1] - b[0]) / 4:.0f}%"></i></div>'
+steps = "".join(f'<article class="step" data-i="{i}"><h3>{n}</h3><p>{t}</p>{labdata(n, a, b)}<a href="{s}.html">See {n.lower()} sheet</a></article>' for i, (s, n, a, b, t) in enumerate(LAB))
 orbit = ["pmma-diffuser-app-1", "light-guide-app-5", "clear-pmma-app-4", "coloured-pmma-app-2", "polycarbonate-pc-app-1", "opal-pmma-diffuser-app-2", "clear-pmma-app-2", "coloured-pmma-app-1", "pmma-diffuser-app-4", "light-guide-app-3"]
 home = f'''<section class="hero"><video muted loop playsinline preload="none" poster="assets/media/hero-poster.webp" data-lg="assets/media/hero-1080.mp4" data-sm="assets/media/hero-540.mp4" aria-hidden="true"></video>
 <div class="hero-t"><h1>The sheet that shapes the light.</h1><p>SUKE extrudes optical-grade PMMA, PC and PS sheet in Nanjing for lighting, display and signage makers worldwide.</p><div class="row"><a class="btn white" href="contact.html">Get a quote</a><a class="btn glass" href="products.html">View products</a></div></div>
@@ -134,7 +146,7 @@ for p in PRODUCTS:
     gal = "".join(f'<li>{img(p["img"] + f"-about-{i}", p["name"] + f", view {i}", "", "(max-width:900px) 92vw, 50vw", i > 1)}</li>' for i in range(1, p["n"] + 1))
     rel = [q for q in PRODUCTS if q["series"] == p["series"] and q is not p] or []
     rel = (rel + [q for q in PRODUCTS if q["series"] in (SERIES[1], *SERIES[3:]) and q is not p and q not in rel])[:3]
-    guide = [a for a in ARTS if p["slug"] in a["products"]][:2]
+    guide = [a for a in ARTS + BLOG if p["slug"] in a["products"]][:2]
     b = f'''<section class="wrap prod"><div class="gal"><ul>{gal}</ul></div><div class="prod-t"><p class="crumb"><a href="products.html">Products</a> / {p["series"]}</p><h1>{e(p["name"])}</h1><p class="answer">{e(p["answer"])}</p><p>{e(p["body"])}</p>
 <dl class="opts">{"".join(f"<div><dt>{k}</dt><dd>{v}</dd></div>" for k, v in p["options"])}</dl><div class="row"><a class="btn dark" href="contact.html?product={p["slug"]}">Get a quote</a><a class="btn line" href="contact.html?type=sample&amp;product={p["slug"]}">Request a sample</a></div></div></section>
 <section class="wrap two"><h2>Why choose it</h2><dl class="feats">{"".join(f"<div><dt>{k}</dt><dd>{v}</dd></div>" for k, v in p["features"])}</dl></section>
@@ -162,11 +174,14 @@ page("about.html", "About SUKE Acrylic | Nanjing Sheet Manufacturer", "Nanjing S
 tools = [("weight-calculator", "Weight calculator", "Sheet and order weight by material, size and thickness."), ("technical-data", "Technical data", "Every sheet compared in one table."), ("glossary", "Glossary", "Plain meanings for haze, LGP and other terms."), ("faq", "FAQ", "MOQ, lead time, samples and processing.")]
 b = head("Resources", "Practical guides and tools for choosing, testing and ordering plastic sheet.") + f'<section class="wrap"><div class="grid g2">{"".join(acard(a) for a in ARTS)}</div></section><section class="wrap group"><h2>Tools and reference</h2><div class="tools">{"".join(f"""<a href="{h}.html"><b>{t}</b><span>{d}</span></a>""" for h, t, d in tools)}</div></section>'
 page("resources.html", "Guides and Tools for Acrylic Sheet | SUKE Acrylic", "Guides, a weight calculator, technical data and a glossary for buyers of acrylic, PC and PS sheet.", b + cta(), [ORG], "resources", "light", [("Resources", "resources.html")])
-for a in ARTS:
-    u = f'resources/{a["slug"]}.html'
-    b = f'''<article class="wrap art"><p class="crumb"><a href="../resources.html">Resources</a></p><h1>{e(a["title"])}</h1><p class="meta">SUKE Acrylic. Updated <time datetime="{a["date"]}">{a["date"]}</time></p><div class="art-img">{img(a["image"], "", "../", "92vw", False)}</div><div class="prose">{a["body"]}</div></article>
+b = head("Blog", "How acrylic works, how it is used, and where the research is going.") + f'<section class="wrap"><div class="grid g2">{"".join(acard(a) for a in BLOG)}</div></section>'
+page("blog.html", "Blog: Acrylic Science and Applications | SUKE Acrylic", "Plain-English articles on acrylic sheet: how it is made, recycled and used in new lighting and display technology.", b + cta(), [ORG], "blog", "light", [("Blog", "blog.html")])
+for a in ARTS + BLOG:
+    sec = "Blog" if a["kind"] == "blog" else "Resources"
+    u = f'{a["kind"]}/{a["slug"]}.html'
+    b = f'''<article class="wrap art"><p class="crumb"><a href="../{a["kind"]}.html">{sec}</a></p><h1>{e(a["title"])}</h1><p class="meta">SUKE Acrylic. Updated <time datetime="{a["date"]}">{a["date"]}</time></p><div class="art-img">{img(a["image"], "", "../", "92vw", False)}</div><div class="prose">{a["body"]}</div></article>
 <section class="wrap group"><h2>Sheets in this guide</h2><div class="grid">{"".join(pcard(BY[s], "../") for s in a["products"][:3])}</div></section>'''
-    page(u, f'{a["title"]} | SUKE Acrylic', a["summary"], b + cta("../"), [ORG, {"@type": "Article", "headline": a["title"], "description": a["summary"], "datePublished": a["date"], "dateModified": a["date"], "image": f'{SITE}/assets/img/{a["image"]}.webp', "author": {"@id": SITE + "/#org"}, "publisher": {"@id": SITE + "/#org"}, "mainEntityOfPage": f"{SITE}/{u}"}], "resources", "light", [("Resources", "resources.html"), (a["title"], u)], a["date"])
+    page(u, f'{a["title"]} | SUKE Acrylic', a["summary"], b + cta("../"), [ORG, {"@type": "BlogPosting" if sec == "Blog" else "Article", "headline": a["title"], "description": a["summary"], "datePublished": a["date"], "dateModified": a["date"], "image": f'{SITE}/assets/img/{a["image"]}.webp', "author": {"@id": SITE + "/#org"}, "publisher": {"@id": SITE + "/#org"}, "mainEntityOfPage": f"{SITE}/{u}"}], a["kind"], "light", [(sec, a["kind"] + ".html"), (a["title"], u)], a["date"])
 
 def spec(p, k): return next((v for n, v in p["specs"] + p["options"] if n in k), "Ask us")
 rows = [[f'<a href="{p["slug"]}.html">{e(p["short"])}</a>', spec(p, ("Light transmittance", "Visible light transmission")), spec(p, ("Haze",)), spec(p, ("Density",)), spec(p, ("Refractive index",)), spec(p, ("Heat distortion temperature",)), spec(p, ("Thickness",))] for p in PRODUCTS]
@@ -184,6 +199,14 @@ b = f'''<section class="wrap contact"><div><h1>Get a quote</h1><p>Tell us the sh
 <form id="quote" data-mail="{MAIL}" data-wa="{WA}"><label>I need<select name="Request"><option value="quote">A quote</option><option value="sample">Samples</option><option value="advice">Help choosing</option></select></label><label>Product<select name="Product"><option value="">Not sure yet</option>{opt}</select></label><label>Thickness and size<input name="Size" placeholder="3 mm, 1200 × 2440 mm"></label><label>Quantity<input name="Quantity" placeholder="1 tonne, or 100 sheets"></label><label>Your name<input name="Name" autocomplete="name" required></label><label>Company<input name="Company" autocomplete="organization"></label><label class="full">Country and destination port<input name="Destination"></label><label class="full">What are you making?<textarea name="Details" rows="4"></textarea></label>
 <div class="row full"><button class="btn dark" value="mail">Open as email</button><button class="btn line" value="wa">Open in WhatsApp</button></div><p class="note full" role="status">This opens your own email or WhatsApp with the details filled in. Nothing is sent until you press send there.</p></form></section>'''
 page("contact.html", "Get a Quote or Sample | SUKE Acrylic", "Request a quote or samples of PMMA, PC and PS sheet from SUKE Acrylic by email or WhatsApp.", b, [ORG], "contact", "light", [("Contact", "contact.html")])
+for k, l in LANGS.items():
+    cards = "".join(f'<a class="pcard" href="{p["slug"]}.html" hreflang="en">{img(p["img"] + "-" + p["cover"], n, "", "(max-width:700px) 45vw, 30vw")}<span><b>{n}</b>{t}</span></a>' for p, n, t in zip(PRODUCTS, l["names"], l["lines"], strict=True))
+    b = f'''{head(l["h1"], l["intro"], f'<div class="row"><a class="btn dark" href="mailto:{MAIL}">{l["mail"]}</a><a class="btn line" href="contact.html">{l["quote"]}</a></div>')}
+<section class="wrap two"><h2>{l["facts"]}</h2><dl class="opts wideopts">{"".join(f"<div><dt>{a}</dt><dd>{c}</dd></div>" for a, c in l["f"])}</dl></section>
+<section class="wrap group"><h2>{l["prod"]}</h2><p class="note up">{l["en"]}</p><div class="grid">{cards}</div></section>
+<section class="wrap two"><h2>{l["order"]}</h2><ol class="prose">{"".join(f"<li>{x}</li>" for x in l["s"])}</ol></section>
+<section class="cta"><div class="wrap"><h2>{l["ask"]}</h2><div class="row mt"><a class="btn dark" href="mailto:{MAIL}">{MAIL}</a><a class="btn line" href="https://wa.me/{WA}" rel="noopener">WhatsApp</a></div></div></section>'''
+    page(k + ".html", f'{l["title"]} | SUKE Acrylic', l["intro"], b, [ORG], "", "light", lang=k)
 page("404.html", "Page not found | SUKE Acrylic", "Page not found.", head("This page is not here.", f'Go to the <a href="{SITE}/">home page</a> or <a href="{SITE}/products.html">products</a>.'), cls="light")
 f = OUT / "404.html"; f.write_text(f.read_text("utf8").replace("<head>", f'<head><base href="{SITE}/">', 1).replace("<meta name=\"description\"", '<meta name="robots" content="noindex"><meta name="description"', 1), "utf8")
 

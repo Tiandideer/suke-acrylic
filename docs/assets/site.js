@@ -1,17 +1,19 @@
 (()=>{const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)],calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
 // Menu
-const bur=$(".burger"),menu=$("#menu"),drop=$(".drop"),mega=$("#mega");
-const setD=o=>{mega.classList.toggle("open",o);drop.setAttribute("aria-expanded",o)},setM=o=>{menu.classList.toggle("open",o);bur.setAttribute("aria-expanded",o);document.body.style.overflow=o?"hidden":""};
-bur.onclick=()=>setM(!menu.classList.contains("open"));drop.onclick=()=>setD(!mega.classList.contains("open"));
-addEventListener("keydown",e=>{if(e.key==="Escape"){if(mega.classList.contains("open")){setD(false);drop.focus()}setM(false)}});document.addEventListener("click",e=>{if(!e.target.closest(".nav"))setD(false)});
+const bur=$(".burger"),menu=$("#menu"),dds=$$(".dd").map(d=>({d,b:$(".drop",d),p:$(".mega,.langs",d)}));
+const setD=(x,o)=>{x.p.classList.toggle("open",o);x.b.setAttribute("aria-expanded",o)},shut=y=>dds.forEach(x=>x!==y&&setD(x,false)),setM=o=>{menu.classList.toggle("open",o);bur.setAttribute("aria-expanded",o);document.body.style.overflow=o?"hidden":""};
+bur.onclick=()=>setM(!menu.classList.contains("open"));
+// Hover opens on desktop; tap, click or Enter works everywhere
+const wide=matchMedia("(hover:hover) and (min-width:1001px)");dds.forEach(x=>{let t,at=0;x.d.addEventListener("pointerenter",e=>{if(!wide.matches||e.pointerType!=="mouse")return;clearTimeout(t);t=setTimeout(()=>{shut(x);setD(x,true);at=Date.now()},70)});x.d.addEventListener("pointerleave",e=>{if(!wide.matches||e.pointerType!=="mouse")return;clearTimeout(t);t=setTimeout(()=>setD(x,false),220)});x.b.onclick=()=>{clearTimeout(t);const o=x.p.classList.contains("open");if(o&&Date.now()-at<600)return;shut(x);setD(x,!o)}});
+addEventListener("keydown",e=>{if(e.key==="Escape"){const x=dds.find(x=>x.p.classList.contains("open"));if(x){setD(x,false);x.b.focus()}else setM(false)}});document.addEventListener("click",e=>{if(!e.target.closest(".dd"))shut()});
 // Hero video: small file on phones, none when the visitor asked for less data or motion
 const v=$(".hero video");if(v){const b=$(".vbtn"),slow=navigator.connection&&navigator.connection.saveData;const load=()=>{if(!v.src)v.src=innerWidth<800?v.dataset.sm:v.dataset.lg};
 const sync=()=>{b.classList.toggle("off",v.paused);b.setAttribute("aria-label",v.paused?"Play video":"Pause video")};let held=calm||slow;b.hidden=false;sync();v.onplay=v.onpause=sync;b.onclick=()=>{load();if(v.paused){held=false;v.play()}else{held=true;v.pause()}};
 if(!held){load();v.play().catch(()=>{})}new IntersectionObserver(([x])=>{if(held||!v.src)return;x.isIntersecting?v.play().catch(()=>{}):v.pause()}).observe(v)}
 // Light lab: scroll picks the sheet
-const lab=$(".lab");if(lab){const st=$(".stage"),steps=$$(".step"),L=[["0px",0,1],["5px",4,1],["11px",8,1.05],["19px",46,1.35],["38px",93,1.3]];let cur=-1;
+const lab=$(".lab");if(lab){const st=$(".stage"),steps=$$(".step"),L=[["0px",0,1],["5px",4,1],["11px",8,1.05],["19px",46,1.35],["38px",93,1.3],["0px",0,1],["0px",0,1]];let cur=-1;
 const sh=$(".sheet"),inn=$(".leds.in"),fit=()=>{inn.style.cssText=`inset:auto;left:${-sh.offsetLeft}px;top:${-sh.offsetTop}px;width:${st.clientWidth}px;height:${st.clientHeight}px`};fit();addEventListener("resize",fit);
-const run=()=>{const r=lab.getBoundingClientRect(),i=Math.max(0,Math.min(4,Math.floor(-r.top/(r.height-innerHeight)*5)));if(i===cur)return;cur=i;steps.forEach((s,k)=>s.classList.toggle("on",k===i));st.dataset.i=i;["--b","--v","--l"].forEach((p,k)=>st.style.setProperty(p,L[i][k]))};addEventListener("scroll",run,{passive:true});addEventListener("resize",run);run()}
+const run=()=>{const r=lab.getBoundingClientRect(),i=Math.max(0,Math.min(6,Math.floor(-r.top/(r.height-innerHeight)*7)));if(i===cur)return;cur=i;steps.forEach((s,k)=>s.classList.toggle("on",k===i));st.dataset.i=i;["--b","--v","--l"].forEach((p,k)=>st.style.setProperty(p,L[i][k]))};addEventListener("scroll",run,{passive:true});addEventListener("resize",run);run()}
 // Statement words
 const w=$(".words");if(w&&!calm){const t=w.textContent.split(" ");w.innerHTML=t.map(x=>`<span>${x}</span>`).join(" ");const sp=$$("span",w),f=()=>{const r=w.getBoundingClientRect(),p=(innerHeight*.88-r.top)/(innerHeight*.55);sp.forEach((s,i)=>s.classList.toggle("on",i/sp.length<p))};addEventListener("scroll",f,{passive:true});f()}
 // Orbit

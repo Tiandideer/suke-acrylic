@@ -4,6 +4,8 @@
 - Never invent customers, certifications, test data or project photos. Ask when a figure is missing or conflicts.
 - Product file names must not change.
 - New article: add `content/resources/<slug>.html` with the same header fields as the others. Open with a two or three sentence direct answer. Link the relevant products.
+- Blog posts go in `content/blog/` (science, applications, research). Buying guides go in `content/resources/`. Research claims need a linked source, and must not suggest SUKE took part.
+- Translated overview pages come from `content/languages.py`.
 - Images: WebP, `name.webp` (1400 px) and `name-s.webp` (700 px) in `docs/assets/img/`.
-- Colours: navy #172b63, blue #2563eb, ice #a9d4ee. Font: Albert Sans, self-hosted.
+- Colours: navy #172b63, blue #2563eb, ice #a9d4ee. Font: Archivo, self-hosted.
 - Check phone width (390 px) and desktop before finishing.
