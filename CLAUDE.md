@@ -8,7 +8,7 @@
 - Every page exists in five languages: English at the root, copies in `docs/es`, `fr`, `ja`, `zh`. `build.py` makes the copies from `content/i18n/<lang>.json` (English text: translation). After any English edit, run the build and add a translation for each "NOT TRANSLATED" line in all four files. The language menu must keep the visitor on the same page.
 - Images: WebP, `name.webp` (1400 px) and `name-s.webp` (700 px) in `docs/assets/img/`.
 - Colours: navy #172b63, blue #2563eb, ice #a9d4ee. Font: Archivo, self-hosted.
-- Top menu holds only Products, Resources and About. Applications and Blog live in the footer (owner's decision).
+- Top menu holds only Products, Resources and About. Applications and Blog live in the footer (owner's decision). On phones and tablets the same three also show as a row of buttons under the header (`.quick`), because the menu icon was easy to miss. Pictures in the phone version of the homepage circle must stay whole.
 - The amber blue-light sheet is the flagship. On the homepage, do not show transmission for either blue-light sheet.
 - Homepage copy: each line says what the sheet is good at or where it is used. No filler.
 - Say "Nanjing, China", not "Nanjing" alone. Contact hours are 8:30–17:30 Sydney time, Monday to Friday.

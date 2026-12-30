@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Builds the SUKE Acrylic website into docs/. Run: python3 build.py"""
-import datetime, json, re, sys
+import datetime, hashlib, json, re, sys
 from html import escape as e
 from pathlib import Path
 ROOT = Path(__file__).parent
@@ -16,6 +16,8 @@ MAP_URL = "https://www.google.com/maps/search/?api=1&amp;query=No.8+Jielin+Road+
 YEAR = max(2027, datetime.date.today().year)  # site.js keeps it current between builds
 ADDR = "No. 8 Jielin Road, Huatang Community, Lulang Town, Jiangning District, Nanjing, Jiangsu Province, China"
 OUT = ROOT / "docs"
+# Changes with the files, so phones never keep an old style
+VER = hashlib.md5(b"".join((OUT / "assets" / f).read_bytes() for f in ("style.css", "site.js"))).hexdigest()[:8]
 BY = {p["slug"]: p for p in PRODUCTS}
 SERIES = list(dict.fromkeys(p["series"] for p in PRODUCTS))
 PAGES = []
@@ -42,6 +44,8 @@ ICONS = {
  "film": '<path d="M4 13h24v6H4zM4 9h19c3 0 5-1 5-4M4 23h19c3 0 5 1 5 4"/>',
  "sheet": '<path d="M16 5l12 6-12 6L4 11zM4 11v4l12 6 12-6v-4"/>',
  "size": '<path d="M5 5h22v22H5zM10 22L22 10m-6 0h6v6"/>',
+ "book": '<path d="M16 8c-3-2.5-7-3-12-3v20c5 0 9 .5 12 3 3-2.5 7-3 12-3V5c-5 0-9 .5-12 3zM16 8v20"/>',
+ "works": '<path d="M4 27V12l8 5v-5l8 5V5h8v22zM10 22h2m4 0h2m4 0h2"/>',
  "resin": '<circle cx="11" cy="12" r="5"/><circle cx="22" cy="10" r="4"/><circle cx="21" cy="21" r="6"/><circle cx="9" cy="23" r="4"/>',
  "check": '<path d="M16 4l11 4v8c0 7-5 10-11 12C10 26 5 23 5 16V8zM11 16l4 4 7-8"/>',
  "globe": '<circle cx="16" cy="16" r="12"/><path d="M4 16h24M16 4c7 7 7 17 0 24M16 4c-7 7-7 17 0 24"/>'}
@@ -71,11 +75,13 @@ def nav(path, r, here):
     cols = "".join(f'<div><p>{s}</p>' + "".join(item(p) for p in PRODUCTS if p["series"] == s) + "</div>" for s in SERIES[:3])
     cols += '<div><p>PC and PS</p>' + "".join(item(p) for p in PRODUCTS if p["series"] in SERIES[3:]) + f'<a class="all" href="{r}products.html">View all products</a></div>'
     links = "".join(f'<a href="{r}{h}.html"{" aria-current=page" if here == h else ""}>{t}</a>' for h, t in [("resources", "Resources"), ("about", "About")])
+    quick = "".join(f'<a href="{r}{h}.html"{" aria-current=page" if h == here or path == h + ".html" or (h == "products" and path[:-5] in BY) else ""}>{ico(i)}{t}</a>' for h, i, t in [("products", "sheet", "Products"), ("resources", "book", "Resources"), ("about", "works", "About")])
     return f'''<a class="skip" href="#main">Skip to content</a>
 <header class="nav"><div class="nav-in"><a class="brand" href="{r}index.html"><img src="{r}assets/img/logo.webp" width="42" height="32" alt=""><span>SUKE Acrylic</span></a>
 <button class="burger" aria-expanded="false" aria-controls="menu" aria-label="Menu"><i></i><i></i></button>
 <nav id="menu" aria-label="Main"><div class="dd"><a class="drop" href="{r}products.html"{" aria-current=page" if path == "products.html" else ""} aria-expanded="false" aria-controls="mega">Products</a><div class="mega" id="mega">{cols}</div></div>{links}<div class="dd lang"><button class="drop" aria-expanded="false" aria-controls="langs" aria-label="Language: English"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="9" cy="9" r="7.2"/><path d="M1.8 9h14.4M9 1.8c4.4 4.6 4.4 9.8 0 14.4M9 1.8c-4.4 4.6-4.4 9.8 0 14.4"/></svg>English</button>{lang_menu(path, "en")}</div></nav>
-<a class="btn dark" href="{r}contact.html">Email us</a></div></header>'''
+<a class="btn dark" href="{r}contact.html">Email us</a></div></header>
+<nav class="quick" aria-label="Shortcuts">{quick}</nav>'''
 
 def footer(r):
     def col(t, ls): return f"<div><h2>{t}</h2>" + "".join(f'<a href="{h if ":" in h else r + h}">{x}</a>' for h, x in ls) + "</div>"
@@ -106,8 +112,8 @@ def page(path, title, desc, body, ld=(), here="", cls="", crumbs=(), mod=None):
 <title>{e(title)}</title><meta name="description" content="{e(desc)}"><link rel="canonical" href="{url}">{alt}
 <meta property="og:type" content="website"><meta property="og:site_name" content="SUKE Acrylic"><meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{url}"><meta property="og:image" content="{SITE}/assets/img/light-guide-about-2.webp">
 <link rel="icon" href="{r}assets/img/favicon.png"><link rel="preload" href="{r}assets/fonts/archivo-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="{r}assets/style.css">{f'<script type="application/ld+json">{script}</script>' if script else ''}
-<script>document.documentElement.classList.add("js")</script><script src="{r}assets/site.js" defer></script></head>
+<link rel="stylesheet" href="{r}assets/style.css?v={VER}">{f'<script type="application/ld+json">{script}</script>' if script else ''}
+<script>document.documentElement.classList.add("js")</script><script src="{r}assets/site.js?v={VER}" defer></script></head>
 <body class="{cls}">{nav(path, r, here)}
 <main id="main">{body}</main>
 {footer(r)}</body></html>'''

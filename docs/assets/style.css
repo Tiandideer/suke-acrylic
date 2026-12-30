@@ -115,3 +115,11 @@ html:has(.sub){scroll-padding-top:148px}
 /* Phones and tablets: product photos swipe sideways, so the name is on the first screen */
 @media(max-width:1000px){.gal{margin:0 calc(50% - 50vw)}.gal ul{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:0 20px;scroll-padding:0 20px}.gal ul::-webkit-scrollbar{display:none}.gal li{flex:0 0 88%;scroll-snap-align:start}.gal li:only-child{flex-basis:100%}.two{row-gap:22px}}
 @media(max-width:480px){.cta .btn{padding:0 14px;max-width:100%}}
+/* Phones and tablets: the main pages as three buttons in view, not only behind the menu icon */
+.quick{display:none}
+@media(max-width:1000px){.quick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:0 10px 10px;background:#fff}.quick a{display:flex;align-items:center;justify-content:center;gap:7px;min-height:46px;padding:0 6px;border-radius:10px;background:var(--mist);font-size:15px;font-weight:560;text-decoration:none;white-space:nowrap}.quick .ico{width:21px;height:21px;flex:none;color:var(--blue)}.quick a[aria-current]{background:var(--navy);color:#fff}.quick a[aria-current] .ico{color:var(--ice)}}
+@media(max-width:700px){.orbit h2{font-size:min(40px,9.6vw)}.ring img{width:min(20.5vw,100px);margin:calc(min(20.5vw,100px)/-2)}}
+@media(max-width:360px){.quick a{font-size:13px;gap:5px}.quick .ico{width:18px;height:18px}}
+@media(max-width:1000px){.hero{height:calc(100svh - 146px)}}
+@media(max-width:700px){.orbit-t .btn{padding:0 14px;font-size:15px;min-height:42px}html:lang(ja) .orbit h2{font-size:min(34px,7.6vw)}html:lang(fr) .orbit h2,html:lang(es) .orbit h2{font-size:min(37px,8.8vw)}}
+@media(max-width:360px){.orbit-t .btn{padding:0 10px;font-size:14px}}
