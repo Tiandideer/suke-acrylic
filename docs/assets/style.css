@@ -104,7 +104,11 @@ html:has(.sub){scroll-padding-top:148px}
 .sub nav{display:flex;gap:26px;flex:1;min-width:0;height:100%;overflow-x:auto;scrollbar-width:none}.sub nav::-webkit-scrollbar{display:none}
 .sub nav a{flex:none;display:flex;align-items:center;font-size:16px;color:var(--mid);text-decoration:none;border-bottom:2px solid transparent;border-top:2px solid transparent}
 .sub nav a:hover{color:var(--ink)}.sub nav a[aria-current]{color:var(--ink);font-weight:600;border-bottom-color:var(--blue)}
-.sub .btn{flex:none;min-height:38px;padding:0 15px;font-size:15px}
 .prod-t{top:150px}.rel h3{font-size:22px;margin:36px 0 8px}
 @media(max-width:1000px){.prod-t{top:auto}}
-@media(max-width:700px){html:has(.sub){scroll-padding-top:136px}.sub .wrap{height:48px;gap:12px}.sub nav{gap:20px}.sub nav a{font-size:15px}.sub .btn{min-height:34px;padding:0 11px;font-size:14px}.sub .btn:after{display:none}}
+@media(max-width:700px){html:has(.sub){scroll-padding-top:136px}.sub .wrap{height:48px;gap:12px}.sub nav{gap:20px}.sub nav a{font-size:15px}}
+/* About: figures and four facts */
+.nums{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:28px}.nums div{display:flex;flex-direction:column}.nums dd{margin:0;font-weight:600;font-size:clamp(34px,4.4vw,64px);line-height:1.05;letter-spacing:-.035em;color:var(--navy);white-space:nowrap}.nums dt{color:var(--mid);margin-top:8px;font-size:16px}
+.does{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:32px 36px;margin-top:44px;padding-top:36px;border-top:1px solid var(--rule)}.does .ico{width:36px;height:36px;color:var(--blue);margin-bottom:12px}.does h3{font-size:20px}.does p{color:var(--mid);margin-top:5px}
+.visit .btn{margin-top:26px}
+@media(max-width:700px){.nums{grid-template-columns:1fr 1fr;gap:26px 18px}.does{gap:26px 16px;margin-top:30px;padding-top:28px}.does h3{font-size:18px}.does p{font-size:15px;line-height:1.45}}

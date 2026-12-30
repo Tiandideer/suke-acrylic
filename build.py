@@ -42,6 +42,8 @@ ICONS = {
  "film": '<path d="M4 13h24v6H4zM4 9h19c3 0 5-1 5-4M4 23h19c3 0 5 1 5 4"/>',
  "sheet": '<path d="M16 5l12 6-12 6L4 11zM4 11v4l12 6 12-6v-4"/>',
  "size": '<path d="M5 5h22v22H5zM10 22L22 10m-6 0h6v6"/>',
+ "resin": '<circle cx="11" cy="12" r="5"/><circle cx="22" cy="10" r="4"/><circle cx="21" cy="21" r="6"/><circle cx="9" cy="23" r="4"/>',
+ "check": '<path d="M16 4l11 4v8c0 7-5 10-11 12C10 26 5 23 5 16V8zM11 16l4 4 7-8"/>',
  "globe": '<circle cx="16" cy="16" r="12"/><path d="M4 16h24M16 4c7 7 7 17 0 24M16 4c-7 7-7 17 0 24"/>'}
 def ico(n): return f'<svg class="ico" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">{ICONS[n]}</svg>'
 def mailto(subject, lines): return f"mailto:{MAIL}?subject={quote(subject)}&amp;body={quote(chr(10).join(lines))}"
@@ -171,12 +173,12 @@ home = f'''<section class="hero"><video muted loop playsinline preload="none" po
 page("index.html", "SUKE Acrylic | PMMA, PC and PS Sheet Manufacturer", "SUKE Acrylic extrudes optical-grade PMMA, polycarbonate and polystyrene sheet in Nanjing, China, for lighting, display and signage manufacturers.", home, [ORG, {"@type": "WebSite", "name": "SUKE Acrylic", "url": SITE + "/", "publisher": {"@id": SITE + "/#org"}}], cls="home")
 
 # ---------- Products
-def sub(items, mail):
-    """Slim list of the page's parts that stays under the top menu, with a price button."""
-    return f'''<div class="sub"><div class="wrap"><nav aria-label="On this page">{"".join(f'<a href="#{i}">{t}</a>' for i, t in items)}</nav><a class="btn dark" href="{mail}">Get a price</a></div></div>'''
+def sub(items):
+    """Slim list of the page's parts that stays under the top menu."""
+    return f'''<div class="sub"><div class="wrap"><nav aria-label="On this page">{"".join(f'<a href="#{i}">{t}</a>' for i, t in items)}</nav></div></div>'''
 body = head("Products", "Eleven extruded sheets in PMMA, polycarbonate and polystyrene. Most come in 1–12 mm, at 1200 × 2440 mm or cut to size.")
 GROUPS = [("optical", SERIES[0]), ("diffusion", SERIES[1]), ("blue-light", SERIES[2]), ("pc-ps", "PC and PS")]
-body += sub(GROUPS, MAILTO)
+body += sub(GROUPS)
 for sid, s in GROUPS:
     ps = [p for p in PRODUCTS if p["series"] == s or (s == "PC and PS" and p["series"] in SERIES[3:])]
     body += f'<section class="wrap group" id="{sid}"><h2>{s}</h2><div class="grid">{"".join(pcard(p) for p in ps)}</div></section>'
@@ -187,7 +189,7 @@ for p in PRODUCTS:
     rel = (rel + [q for q in PRODUCTS if q["series"] in (SERIES[1], *SERIES[3:]) and q is not p and q not in rel])[:3]
     guide = [a for a in ARTS + BLOG if p["slug"] in a["products"]][:2]
     ask = mailto("Enquiry: " + p["name"], ["Thickness and size:", "Quantity:", "Destination:", "", "What we are making:", ""])
-    b = sub([("overview", "Overview"), ("benefits", "Benefits"), ("uses", "Uses"), ("data", "Technical data"), ("related", "Related")], ask) + f'''<section class="wrap prod" id="overview"><div class="gal"><ul>{gal}</ul></div><div class="prod-t"><p class="crumb"><a href="products.html">Products</a> / {p["series"]}</p><h1>{e(p["name"])}</h1><p class="answer">{e(p["answer"])}</p><p>{e(p["body"])}</p>
+    b = sub([("overview", "Overview"), ("benefits", "Benefits"), ("uses", "Uses"), ("data", "Technical data"), ("related", "Related")]) + f'''<section class="wrap prod" id="overview"><div class="gal"><ul>{gal}</ul></div><div class="prod-t"><p class="crumb"><a href="products.html">Products</a> / {p["series"]}</p><h1>{e(p["name"])}</h1><p class="answer">{e(p["answer"])}</p><p>{e(p["body"])}</p>
 <dl class="opts">{"".join(f"<div><dt>{k}</dt><dd>{v}</dd></div>" for k, v in p["options"])}</dl><div class="row"><a class="btn dark" href="{ask}">Email about this sheet</a><a class="btn line" href="contact.html?product={p["slug"]}#sample">Request a sample</a></div></div></section>
 <section class="wrap two" id="benefits"><h2>Why choose it</h2><dl class="feats">{"".join(f"<div><dt>{k}</dt><dd>{v}</dd></div>" for k, v in p["features"])}</dl></section>
 <section class="wrap" id="uses"><h2>Where it is used</h2><div class="uses">{"".join(f'<figure>{img(p["img"] + f"-app-{i}", t)}<figcaption>{t}</figcaption></figure>' for i, t in p["apps"])}</div><p class="note">Images show typical applications.</p></section>
@@ -210,11 +212,15 @@ def locator():
     pts = "".join(f'<span class="city {c}" style="{pos(x, y)}">{n}</span>' for n, x, y, c in CITIES)
     return f'''<a class="map" href="{MAP_URL}" target="_blank" rel="noopener" aria-label="Open the factory address in Google Maps">{(ROOT / "content/map.svg").read_text("utf8")}{pts}<span class="here" style="{pos(118.78, 32.06)}"><b>Nanjing, China</b></span><span class="open go">Open in Google Maps</span></a>'''
 caps = [("heating", "Heating and melting", "Controlled heating melts the resin evenly, which keeps extrusion stable."), ("forming", "Forming and finishing", "The sheet is extruded and cooled to a smooth or textured surface."), ("calibration", "Calibration and inspection", "Thickness is monitored in line as the sheet runs."), ("packing", "Stacking and packing", "Sheets are stacked by batch and packed on pallets for shipping.")]
+nums = [("2013", "Founded in Nanjing"), ("240 t", "Monthly capacity"), ("11", "Sheets in three materials"), ("12–20 days", "Typical lead time")]
+does = [("resin", "Raw material", "Optical-grade resin from suppliers such as Sumitomo and Mitsubishi."), ("sheet", "Production", "Dedicated PMMA extrusion lines."),
+        ("check", "Quality", "Batch control keeps thickness and optics consistent from one order to the next."), ("globe", "Export", "North America, Europe and Japan, with experience in full containers.")]
 b = head("Plastic sheet, made in Nanjing, China since 2013.", "Nanjing Suke Photoelectric Technology Co., Ltd. extrudes sheet for lighting, display and sign makers. Overseas, we trade as SUKE Acrylic.") + f'''
 <div class="wrap wide">{img("factory", "The SUKE factory entrance in Nanjing, China", "", "95vw", False)}</div>
-<section class="wrap two"><h2>What we do</h2><div class="prose"><p>We extrude PMMA sheet and also produce PC and PS sheet for industrial and optical use. Monthly capacity is about 240 tonnes.</p><p>Raw material comes from optical-grade suppliers such as Sumitomo and Mitsubishi. Batch control keeps thickness and optical performance consistent from one order to the next.</p><p>We export to North America, Europe and Japan, with long experience in full-container shipments.</p></div></section>
+<section class="wrap"><dl class="nums">{"".join(f"<div><dd>{n}</dd><dt>{k}</dt></div>" for n, k in nums)}</dl></section>
+<section class="wrap two"><h2>Who we are</h2><div><div class="prose"><p>We specialise in extruded PMMA sheet and also produce PC and PS sheet for industrial and optical use. Our diffuser, light guide and panel sheets go into LED backlights, lighting, ultra-thin light boxes and advertising displays.</p><p>An experienced production team and a set export process support each order, from agreeing the specification to shipping full containers.</p></div><ul class="does">{"".join(f"<li>{ico(i)}<h3>{k}</h3><p>{v}</p></li>" for i, k, v in does)}</ul></div></section>
 <section class="wrap made"><h2>How sheet is made</h2><ol class="proc">{"".join(f"""<li><img src="assets/img/make-{i}.webp" width="720" height="960" alt="{k}" loading="lazy"><div><h3>{k}</h3><p>{v}</p></div></li>""" for i, k, v in caps)}</ol></section>
-<section class="wrap visit"><div><h2>Visit the factory</h2><div class="prose"><p>Nanjing is in eastern China, about 270 km from Shanghai.</p><p>Customers are welcome for audits and technical discussions. Please contact us first to arrange a time.</p><p>{ADDR}</p></div></div>{locator()}</section>'''
+<section class="wrap visit"><div><h2>Visit the factory</h2><div class="prose"><p>Nanjing is in eastern China, about 270 km from Shanghai.</p><p>Customers are welcome for audits and technical discussions. Please contact us first to arrange a time.</p><p>{ADDR}</p></div><a class="btn dark" href="{mailto("Factory visit", ["Company:", "Preferred date:", "Number of visitors:", "", "What we would like to see:", ""])}">{MAIL}</a></div>{locator()}</section>'''
 page("about.html", "About SUKE Acrylic | Sheet Manufacturer in Nanjing, China", "Nanjing Suke Photoelectric Technology Co., Ltd. has made extruded PMMA, PC and PS sheet since 2013, with capacity of about 240 tonnes a month.", b + cta(), [ORG], "about", "light", [("About", "about.html")])
 
 # Small drawings for the tool tiles: sheets on a scale, bars, light scattering in a sheet, speech bubbles
