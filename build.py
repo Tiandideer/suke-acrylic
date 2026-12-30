@@ -171,23 +171,29 @@ home = f'''<section class="hero"><video muted loop playsinline preload="none" po
 page("index.html", "SUKE Acrylic | PMMA, PC and PS Sheet Manufacturer", "SUKE Acrylic extrudes optical-grade PMMA, polycarbonate and polystyrene sheet in Nanjing, China, for lighting, display and signage manufacturers.", home, [ORG, {"@type": "WebSite", "name": "SUKE Acrylic", "url": SITE + "/", "publisher": {"@id": SITE + "/#org"}}], cls="home")
 
 # ---------- Products
+def sub(items, mail):
+    """Slim list of the page's parts that stays under the top menu, with a price button."""
+    return f'''<div class="sub"><div class="wrap"><nav aria-label="On this page">{"".join(f'<a href="#{i}">{t}</a>' for i, t in items)}</nav><a class="btn dark" href="{mail}">Get a price</a></div></div>'''
 body = head("Products", "Eleven extruded sheets in PMMA, polycarbonate and polystyrene. Most come in 1–12 mm, at 1200 × 2440 mm or cut to size.")
-for s in SERIES[:3] + ["PC and PS"]:
+GROUPS = [("optical", SERIES[0]), ("diffusion", SERIES[1]), ("blue-light", SERIES[2]), ("pc-ps", "PC and PS")]
+body += sub(GROUPS, MAILTO)
+for sid, s in GROUPS:
     ps = [p for p in PRODUCTS if p["series"] == s or (s == "PC and PS" and p["series"] in SERIES[3:])]
-    body += f'<section class="wrap group"><h2>{s}</h2><div class="grid">{"".join(pcard(p) for p in ps)}</div></section>'
+    body += f'<section class="wrap group" id="{sid}"><h2>{s}</h2><div class="grid">{"".join(pcard(p) for p in ps)}</div></section>'
 page("products.html", "Acrylic, PC and PS Sheet Products | SUKE Acrylic", "Light guide plates, clear, coloured, frosted, diffuser, prismatic, opal and blue-light filtering PMMA sheet, plus PC and PS sheet.", body + cta(h="Not sure which sheet fits?", p="Describe the product you are making and we will suggest grades to sample."), [ORG], cls="light", crumbs=[("Products", "products.html")])
 for p in PRODUCTS:
     gal = "".join(f'<li>{img(p["img"] + f"-about-{i}", p["name"] + f", view {i}", "", "(max-width:900px) 92vw, 50vw", i > 1)}</li>' for i in range(1, p["n"] + 1))
     rel = [q for q in PRODUCTS if q["series"] == p["series"] and q is not p] or []
     rel = (rel + [q for q in PRODUCTS if q["series"] in (SERIES[1], *SERIES[3:]) and q is not p and q not in rel])[:3]
     guide = [a for a in ARTS + BLOG if p["slug"] in a["products"]][:2]
-    b = f'''<section class="wrap prod"><div class="gal"><ul>{gal}</ul></div><div class="prod-t"><p class="crumb"><a href="products.html">Products</a> / {p["series"]}</p><h1>{e(p["name"])}</h1><p class="answer">{e(p["answer"])}</p><p>{e(p["body"])}</p>
-<dl class="opts">{"".join(f"<div><dt>{k}</dt><dd>{v}</dd></div>" for k, v in p["options"])}</dl><div class="row"><a class="btn dark" href="{mailto("Enquiry: " + p["name"], ["Thickness and size:", "Quantity:", "Destination:", "", "What we are making:", ""])}">Email about this sheet</a><a class="btn line" href="contact.html?product={p["slug"]}#sample">Request a sample</a></div></div></section>
-<section class="wrap two"><h2>Why choose it</h2><dl class="feats">{"".join(f"<div><dt>{k}</dt><dd>{v}</dd></div>" for k, v in p["features"])}</dl></section>
-<section class="wrap"><h2>Where it is used</h2><div class="uses">{"".join(f'<figure>{img(p["img"] + f"-app-{i}", t)}<figcaption>{t}</figcaption></figure>' for i, t in p["apps"])}</div><p class="note">Images show typical applications.</p></section>
-<section class="wrap two"><h2>Technical data</h2><div>{table(p["specs"])}<p class="note">Typical values, not a guaranteed specification. Ask for data on your grade.</p></div></section>'''
-    if guide: b += f'<section class="wrap"><h2>Related guides</h2><div class="grid g2">{"".join(acard(a) for a in guide)}</div></section>'
-    b += f'<section class="wrap group"><h2>Compare with</h2><div class="grid">{"".join(pcard(q) for q in rel)}</div></section>'
+    ask = mailto("Enquiry: " + p["name"], ["Thickness and size:", "Quantity:", "Destination:", "", "What we are making:", ""])
+    b = sub([("overview", "Overview"), ("benefits", "Benefits"), ("uses", "Uses"), ("data", "Technical data"), ("related", "Related")], ask) + f'''<section class="wrap prod" id="overview"><div class="gal"><ul>{gal}</ul></div><div class="prod-t"><p class="crumb"><a href="products.html">Products</a> / {p["series"]}</p><h1>{e(p["name"])}</h1><p class="answer">{e(p["answer"])}</p><p>{e(p["body"])}</p>
+<dl class="opts">{"".join(f"<div><dt>{k}</dt><dd>{v}</dd></div>" for k, v in p["options"])}</dl><div class="row"><a class="btn dark" href="{ask}">Email about this sheet</a><a class="btn line" href="contact.html?product={p["slug"]}#sample">Request a sample</a></div></div></section>
+<section class="wrap two" id="benefits"><h2>Why choose it</h2><dl class="feats">{"".join(f"<div><dt>{k}</dt><dd>{v}</dd></div>" for k, v in p["features"])}</dl></section>
+<section class="wrap" id="uses"><h2>Where it is used</h2><div class="uses">{"".join(f'<figure>{img(p["img"] + f"-app-{i}", t)}<figcaption>{t}</figcaption></figure>' for i, t in p["apps"])}</div><p class="note">Images show typical applications.</p></section>
+<section class="wrap two" id="data"><h2>Technical data</h2><div>{table(p["specs"])}<p class="note">Typical values, not a guaranteed specification. Ask for data on your grade.</p></div></section>'''
+    more = f'''<h3>Related guides</h3><p class="pl">{"".join(f"""<a href="{a["kind"]}/{a["slug"]}.html">{e(a["title"])}</a>""" for a in guide)}</p>''' if guide else ""
+    b += f'<section class="wrap group rel" id="related"><h2>Compare with</h2><div class="grid">{"".join(pcard(q) for q in rel)}</div>{more}</section>'
     ld = {"@type": "Product", "name": p["name"], "description": p["answer"], "category": p["series"], "image": f'{SITE}/assets/img/{p["img"]}-{p["cover"]}.webp', "url": f'{SITE}/{p["slug"]}.html', "brand": {"@type": "Brand", "name": "SUKE Acrylic"}, "manufacturer": {"@id": SITE + "/#org"}, "additionalProperty": [{"@type": "PropertyValue", "name": k, "value": v} for k, v in p["specs"] + p["options"]]}
     page(p["slug"] + ".html", f'{p["name"]} | SUKE Acrylic', p["answer"], b + cta(), [ORG, ld], cls="light", crumbs=[("Products", "products.html"), (p["name"], p["slug"] + ".html")])
 

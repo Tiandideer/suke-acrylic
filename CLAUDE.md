@@ -19,3 +19,4 @@
 - All English is Australian: colour, fibre, centre, metre, organise, enquiry, aluminium, grey, mould; dates as 30 December 2026. Never mix in American spelling. Check every new or edited English text for this.
 - Thickness tolerance is ±0.05 mm for every sheet, FAQ included (confirmed by the owner).
 - The homepage shows five buyer questions just above the last email block; the rest are on `faq.html`.
+- The product list and each product page have a slim sticky list of page parts (`sub()` in `build.py`) with a "Get a price" button. Keep it one line, on phones too.
