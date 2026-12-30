@@ -22,7 +22,7 @@ def swap(html, tr):
     def hide(s): keep.append(s); return f"\0{len(keep) - 1}\0"
     def node(m):
         s = m[1]; core = s.strip()
-        return ">" + s.replace(core, tr(core)) + "<" if WORD.search(core) else m[0]
+        return ">" + s.replace(core, tr(core)) + "<" if re.search("[A-Za-z]", core) else m[0]
     def block(m):
         inner = m[3]
         loose = re.sub(r"<(\w+)[^>]*>.*?</\1>|<[^>]+>", "", inner, flags=re.S)

@@ -112,3 +112,6 @@ html:has(.sub){scroll-padding-top:148px}
 .does{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:32px 36px;margin-top:44px;padding-top:36px;border-top:1px solid var(--rule)}.does .ico{width:36px;height:36px;color:var(--blue);margin-bottom:12px}.does h3{font-size:20px}.does p{color:var(--mid);margin-top:5px}
 .visit .btn{margin-top:26px}
 @media(max-width:700px){.nums{grid-template-columns:1fr 1fr;gap:26px 18px}.does{gap:26px 16px;margin-top:30px;padding-top:28px}.does h3{font-size:18px}.does p{font-size:15px;line-height:1.45}}
+/* Phones and tablets: product photos swipe sideways, so the name is on the first screen */
+@media(max-width:1000px){.gal{margin:0 calc(50% - 50vw)}.gal ul{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:0 20px;scroll-padding:0 20px}.gal ul::-webkit-scrollbar{display:none}.gal li{flex:0 0 88%;scroll-snap-align:start}.gal li:only-child{flex-basis:100%}.two{row-gap:22px}}
+@media(max-width:480px){.cta .btn{padding:0 14px;max-width:100%}}
