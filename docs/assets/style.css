@@ -80,3 +80,6 @@ a.btn[href^="mailto"]:before,.addr a:before{content:"";flex:none;display:inline-
 @media(max-width:360px){.step dl{gap:14px}.step dl dd{font-size:20px}}
 @media(max-width:360px){html:not(:lang(en)) .nav .btn{padding:0 8px;font-size:13px}html:not(:lang(en)) .brand span{font-size:14px}}
 @media(max-width:900px){.proc{grid-template-columns:1fr 1fr;gap:32px 14px}.made h2{margin-bottom:24px}.proc img{margin-bottom:12px}.proc h3{font-size:18px}.proc p{font-size:15px;line-height:1.45}}
+.ask{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:48px;align-items:start}.ask .more{display:inline-block;margin-top:22px}.ask details:last-child{border-bottom:1px solid var(--rule)}
+@media(max-width:900px){.ask{grid-template-columns:minmax(0,1fr);gap:28px}.ask .more{margin-top:14px}.ask summary{font-size:19px}.ask details p{font-size:17px}}
+.faq summary{list-style:none;display:flex;justify-content:space-between;gap:20px}.faq summary::-webkit-details-marker{display:none}.faq summary:after{content:"+";flex:none;font-weight:400;color:var(--mid);font-size:1.2em;line-height:1.1}.faq details[open] summary:after{content:"−"}
