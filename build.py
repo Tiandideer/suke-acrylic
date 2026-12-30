@@ -72,7 +72,7 @@ def nav(path, r, here):
     return f'''<a class="skip" href="#main">Skip to content</a>
 <header class="nav"><div class="nav-in"><a class="brand" href="{r}index.html"><img src="{r}assets/img/logo.webp" width="42" height="32" alt=""><span>SUKE Acrylic</span></a>
 <button class="burger" aria-expanded="false" aria-controls="menu" aria-label="Menu"><i></i><i></i></button>
-<nav id="menu" aria-label="Main"><div class="dd"><button class="drop" aria-expanded="false" aria-controls="mega">Products</button><div class="mega" id="mega">{cols}</div></div>{links}<div class="dd lang"><button class="drop" aria-expanded="false" aria-controls="langs" aria-label="Language: English"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="9" cy="9" r="7.2"/><path d="M1.8 9h14.4M9 1.8c4.4 4.6 4.4 9.8 0 14.4M9 1.8c-4.4 4.6-4.4 9.8 0 14.4"/></svg>English</button>{lang_menu(path, "en")}</div></nav>
+<nav id="menu" aria-label="Main"><div class="dd"><a class="drop" href="{r}products.html"{" aria-current=page" if path == "products.html" else ""} aria-expanded="false" aria-controls="mega">Products</a><div class="mega" id="mega">{cols}</div></div>{links}<div class="dd lang"><button class="drop" aria-expanded="false" aria-controls="langs" aria-label="Language: English"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="9" cy="9" r="7.2"/><path d="M1.8 9h14.4M9 1.8c4.4 4.6 4.4 9.8 0 14.4M9 1.8c-4.4 4.6-4.4 9.8 0 14.4"/></svg>English</button>{lang_menu(path, "en")}</div></nav>
 <a class="btn dark" href="{r}contact.html">Email us</a></div></header>'''
 
 def footer(r):
