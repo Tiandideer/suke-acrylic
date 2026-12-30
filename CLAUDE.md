@@ -5,7 +5,7 @@
 - Product file names must not change.
 - New article: add `content/resources/<slug>.html` with the same header fields as the others. Open with a two or three sentence direct answer. Link the relevant products.
 - Blog posts go in `content/blog/` (science, applications, research). Buying guides go in `content/resources/`. Research claims need a linked source, and must not suggest SUKE took part.
-- Translated overview pages come from `content/languages.py`.
+- Every page exists in five languages: English at the root, copies in `docs/es`, `fr`, `ja`, `zh`. `build.py` makes the copies from `content/i18n/<lang>.json` (English text: translation). After any English edit, run the build and add a translation for each "NOT TRANSLATED" line in all four files. The language menu must keep the visitor on the same page.
 - Images: WebP, `name.webp` (1400 px) and `name-s.webp` (700 px) in `docs/assets/img/`.
 - Colours: navy #172b63, blue #2563eb, ice #a9d4ee. Font: Archivo, self-hosted.
 - Top menu holds only Products, Resources and About. Applications and Blog live in the footer (owner's decision).

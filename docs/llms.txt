@@ -2,6 +2,8 @@
 
 > Manufacturer of extruded PMMA (acrylic), polycarbonate and polystyrene sheet in Nanjing, China. Founded 2013. About 240 tonnes a month. MOQ 1 tonne standard, 3 tonnes custom. Lead time 12–20 days.
 
+Every page below also exists in Spanish (/es/), French (/fr/), Japanese (/ja/) and Simplified Chinese (/zh/) under the same file name.
+
 ## Pages
 
 - [SUKE Acrylic](https://tiandideer.github.io/suke-acrylic/): SUKE Acrylic extrudes optical-grade PMMA, polycarbonate and polystyrene sheet in Nanjing, China, for lighting, display and signage manufacturers.
@@ -34,9 +36,6 @@
 - [Acrylic and Lighting Sheet Glossary](https://tiandideer.github.io/suke-acrylic/glossary.html): Plain-English definitions of haze, light transmittance, LGP, prismatic and other sheet terms.
 - [Acrylic Sheet Weight Calculator and Chart](https://tiandideer.github.io/suke-acrylic/weight-calculator.html): Calculate acrylic, polycarbonate and polystyrene sheet weight by size and thickness, with a chart for 1200 × 2440 mm sheet.
 - [Contact and Samples](https://tiandideer.github.io/suke-acrylic/contact.html): Email SUKE Acrylic about PMMA, PC and PS sheet, or request a sample for your company.
-- [Fabricante de láminas de PMMA, PC y PS](https://tiandideer.github.io/suke-acrylic/es.html): SUKE Acrylic extruye láminas de PMMA de calidad óptica, policarbonato y poliestireno en Nankín, China, para fabricantes de iluminación, expositores y rótulos.
-- [Fabricant de plaques PMMA, PC et PS](https://tiandideer.github.io/suke-acrylic/fr.html): SUKE Acrylic extrude des plaques en PMMA de qualité optique, en polycarbonate et en polystyrène à Nankin, en Chine, pour les fabricants d’éclairage, de présentoirs et d’enseignes.
-- [PMMA・PC・PSシートメーカー](https://tiandideer.github.io/suke-acrylic/ja.html): SUKE Acrylicは中国・南京で、光学グレードのPMMA（アクリル）、ポリカーボネート、ポリスチレンの押出シートを製造しています。照明、ディスプレイ、サインのメーカー様向けです。
-- [PMMA、PC、PS 板材制造商](https://tiandideer.github.io/suke-acrylic/zh.html): 南京苏克光电科技有限公司（SUKE Acrylic）在中国南京生产光学级 PMMA（亚克力）、PC 和 PS 挤出板材，服务于照明、显示和标识制造商。
+- [Careers in Sales](https://tiandideer.github.io/suke-acrylic/careers.html): Work with SUKE Acrylic in sales. Introduce acrylic, PC and PS sheet made in Nanjing, China, to buyers in your market.
 - [Privacy](https://tiandideer.github.io/suke-acrylic/privacy.html): What SUKE Acrylic does with the details you send us.
 - [Terms of use](https://tiandideer.github.io/suke-acrylic/terms.html): Terms for using the SUKE Acrylic website.

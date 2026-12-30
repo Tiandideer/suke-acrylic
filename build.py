@@ -7,7 +7,7 @@ ROOT = Path(__file__).parent
 sys.path.insert(0, str(ROOT / "content"))
 from urllib.parse import quote
 from products import PRODUCTS, FAQ, GLOSSARY
-from languages import LANGS
+from i18n import LANGS, MISSING, translate
 
 # Change this one line when the real domain is connected.
 SITE = "https://tiandideer.github.io/suke-acrylic"
@@ -46,17 +46,33 @@ ICONS = {
 def ico(n): return f'<svg class="ico" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">{ICONS[n]}</svg>'
 def mailto(subject, lines): return f"mailto:{MAIL}?subject={quote(subject)}&amp;body={quote(chr(10).join(lines))}"
 
-def nav(r, here, lang="en"):
+def lang_menu(path, lang):
+    """The language list always points at the same page in the other languages."""
+    up = "../" * (path.count("/") + (lang != "en"))
+    row = lambda k, name, tag: f'<a href="{up}{"" if k == "en" else k + "/"}{path.replace("404", "index")}" lang="{tag}" hreflang="{tag}"{" aria-current=true" if k == lang else ""}>{name}</a>'
+    return '<div class="langs" id="langs">' + row("en", "English", "en") + "".join(row(k, *v) for k, v in LANGS.items()) + "</div>"
+
+def localise(html, path, lang):
+    """Turn a finished English page into its translated copy in docs/<lang>/."""
+    name, tag = LANGS[lang]
+    html = translate(html, lang).replace('<html lang="en-AU">', f'<html lang="{tag}">', 1)
+    html = re.sub(r'<div class="langs".*?</div>', lambda m: lang_menu(path, lang), html, count=1, flags=re.S)
+    html = re.sub(r'(</svg>)[^<]*(</button><div class="langs")', lambda m: m[1] + name + m[2], html, count=1)
+    html = re.sub(r'(?<=[" ,])((?:\.\./)*)assets/', r"../\1assets/", html)
+    org = f'"url": "{SITE}/", "logo"'
+    html = html.replace(org, "ORG-URL")
+    html = re.sub(r'(<link rel="canonical" href="|property="og:url" content="|"(?:url|item|mainEntityOfPage)": ")' + re.escape(SITE) + r'/((?:[\w/-]+\.html)?")', lambda m: f"{m[1]}{SITE}/{lang}/{m[2]}", html)
+    return html.replace("ORG-URL", org)
+
+def nav(path, r, here):
     item = lambda p: f'<a href="{r}{p["slug"]}.html"><img src="{r}assets/img/nav-{p["slug"]}.webp" width="56" height="56" alt="" loading="lazy"><span><b>{e(p["short"])}</b>{e(p["line"])}</span></a>'
     cols = "".join(f'<div><p>{s}</p>' + "".join(item(p) for p in PRODUCTS if p["series"] == s) + "</div>" for s in SERIES[:3])
     cols += '<div><p>PC and PS</p>' + "".join(item(p) for p in PRODUCTS if p["series"] in SERIES[3:]) + f'<a class="all" href="{r}products.html">View all products</a></div>'
-    cur = LANGS[lang]["name"] if lang in LANGS else "English"
-    langs = f'<a href="{r}index.html" lang="en" hreflang="en"{" aria-current=true" if lang == "en" else ""}>English</a>' + "".join(f'<a href="{r}{k}.html" lang="{l["tag"]}" hreflang="{l["tag"]}"{" aria-current=true" if k == lang else ""}>{l["name"]}</a>' for k, l in LANGS.items())
     links = "".join(f'<a href="{r}{h}.html"{" aria-current=page" if here == h else ""}>{t}</a>' for h, t in [("resources", "Resources"), ("about", "About")])
     return f'''<a class="skip" href="#main">Skip to content</a>
 <header class="nav"><div class="nav-in"><a class="brand" href="{r}index.html"><img src="{r}assets/img/logo.webp" width="42" height="32" alt=""><span>SUKE Acrylic</span></a>
 <button class="burger" aria-expanded="false" aria-controls="menu" aria-label="Menu"><i></i><i></i></button>
-<nav id="menu" aria-label="Main"><div class="dd"><button class="drop" aria-expanded="false" aria-controls="mega">Products</button><div class="mega" id="mega">{cols}</div></div>{links}<div class="dd lang"><button class="drop" aria-expanded="false" aria-controls="langs" aria-label="Language: {cur}"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="9" cy="9" r="7.2"/><path d="M1.8 9h14.4M9 1.8c4.4 4.6 4.4 9.8 0 14.4M9 1.8c-4.4 4.6-4.4 9.8 0 14.4"/></svg>{cur}</button><div class="langs" id="langs">{langs}</div></div></nav>
+<nav id="menu" aria-label="Main"><div class="dd"><button class="drop" aria-expanded="false" aria-controls="mega">Products</button><div class="mega" id="mega">{cols}</div></div>{links}<div class="dd lang"><button class="drop" aria-expanded="false" aria-controls="langs" aria-label="Language: English"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="9" cy="9" r="7.2"/><path d="M1.8 9h14.4M9 1.8c4.4 4.6 4.4 9.8 0 14.4M9 1.8c-4.4 4.6-4.4 9.8 0 14.4"/></svg>English</button>{lang_menu(path, "en")}</div></nav>
 <a class="btn dark" href="{r}contact.html">Email us</a></div></header>'''
 
 def footer(r):
@@ -66,34 +82,37 @@ def footer(r):
 {col("Materials", [("clear-pmma-sheet.html", "PMMA"), ("polycarbonate-pc-sheet.html", "Polycarbonate (PC)"), ("polystyrene-ps-sheet.html", "Polystyrene (PS)"), ("technical-data.html", "Compare all")])}
 {col("Applications", [("applications.html#" + i, t) for i, t, *_ in APPS])}
 {col("Resources", [("blog.html", "Blog"), ("resources.html", "Guides"), ("weight-calculator.html", "Weight calculator"), ("technical-data.html", "Technical data"), ("glossary.html", "Glossary"), ("faq.html", "FAQ")])}
-{col("Company", [("about.html", "About"), ("contact.html", "Contact"), ("contact.html#sample", "Request samples"), (MAILTO, "Email sales")])}
+{col("Company", [("about.html", "About"), ("contact.html", "Contact"), ("contact.html#sample", "Request samples"), ("careers.html", "Careers"), (MAILTO, "Email sales")])}
 </div><p class="big">The sheet that<br>shapes the light.</p>
-<div class="legal"><p>Nanjing Suke Photoelectric Technology Co., Ltd.<br>{ADDR}</p><p>Australia <a href="tel:{TEL_AU.replace(" ", "")}">{TEL_AU}</a><br>China <a href="tel:{TEL_CN.replace(" ", "")}">{TEL_CN}</a></p><p>© <span class="yr">{YEAR}</span> SUKE Acrylic<br><a href="{r}privacy.html">Privacy</a> <a href="{r}terms.html">Terms of use</a></p></div></div></footer>'''
+<div class="legal"><p>Nanjing Suke Photoelectric Technology Co., Ltd.<br>{ADDR}</p><p>Australia <a href="tel:{TEL_AU.replace(" ", "")}">{TEL_AU}</a><br>China <a href="tel:{TEL_CN.replace(" ", "")}">{TEL_CN}</a></p><div><p>© <span class="yr">{YEAR}</span> SUKE Acrylic</p><p><a href="{r}privacy.html">Privacy</a> <a href="{r}terms.html">Terms of use</a></p></div></div></div></footer>'''
 
 ORG = {"@type": "Organization", "@id": SITE + "/#org", "name": "SUKE Acrylic", "legalName": "Nanjing Suke Photoelectric Technology Co., Ltd.", "url": SITE + "/", "logo": SITE + "/assets/img/favicon.png", "foundingDate": "2013", "email": MAIL, "telephone": [TEL_CN, TEL_AU],
        "description": "Manufacturer of extruded PMMA (acrylic), polycarbonate and polystyrene sheet in Nanjing, China.",
        "address": {"@type": "PostalAddress", "streetAddress": "No. 8 Jielin Road, Huatang Community, Lulang Town, Jiangning District", "addressLocality": "Nanjing", "addressRegion": "Jiangsu", "addressCountry": "CN"}}
 
-def page(path, title, desc, body, ld=(), here="", cls="", crumbs=(), mod=None, lang="en"):
+def page(path, title, desc, body, ld=(), here="", cls="", crumbs=(), mod=None):
     r = "../" * path.count("/")
     url = f"{SITE}/{'' if path == 'index.html' else path}"
     g = list(ld)
     if crumbs:
         g.append({"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": n, "item": f"{SITE}/{h}"} for i, (n, h) in enumerate([("Home", ""), *crumbs])]})
-    alt = "".join(f'<link rel="alternate" hreflang="{t}" href="{SITE}/{h}">' for t, h in [("en", ""), ("x-default", "")] + [(l["tag"], k + ".html") for k, l in LANGS.items()]) if path == "index.html" or lang != "en" else ""
+    leaf = "" if path == "index.html" else path
+    alt = "".join(f'<link rel="alternate" hreflang="{h}" href="{SITE}/{d}{leaf}">' for h, d in [("en", ""), ("x-default", "")] + [(tag, k + "/") for k, (_, tag) in LANGS.items()]) if path != "404.html" else ""
     script = json.dumps({"@context": "https://schema.org", "@graph": g}, ensure_ascii=False).replace("</", "<\\/") if g else ""
     html = f'''<!DOCTYPE html>
-<html lang="{LANGS[lang]["tag"] if lang in LANGS else "en-AU"}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(title)}</title><meta name="description" content="{e(desc)}"><link rel="canonical" href="{url}">{alt}
 <meta property="og:type" content="website"><meta property="og:site_name" content="SUKE Acrylic"><meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{url}"><meta property="og:image" content="{SITE}/assets/img/light-guide-about-2.webp">
 <link rel="icon" href="{r}assets/img/favicon.png"><link rel="preload" href="{r}assets/fonts/archivo-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{r}assets/style.css">{f'<script type="application/ld+json">{script}</script>' if script else ''}
 <script>document.documentElement.classList.add("js")</script><script src="{r}assets/site.js" defer></script></head>
-<body class="{cls}">{nav(r, here, lang)}
+<body class="{cls}">{nav(path, r, here)}
 <main id="main">{body}</main>
 {footer(r)}</body></html>'''
     f = OUT / path; f.parent.mkdir(parents=True, exist_ok=True); f.write_text(html, "utf8")
     PAGES.append((path, title, desc, mod))
+    for k in LANGS if path != "404.html" else ():
+        g = OUT / k / path; g.parent.mkdir(parents=True, exist_ok=True); g.write_text(localise(html, path, k), "utf8")
 
 APPS = [
  ("lighting", "Lighting", "Even, comfortable light for panels and architectural fittings.", ["light-guide-sheet", "pmma-diffuser-sheet", "prismatic-pmma-sheet"], [("pmma-diffuser-app-1", "Luminous ceiling panels"), ("prismatic-pmma-app-2", "Office panel lighting"), ("pmma-diffuser-app-3", "Illuminated columns")],
@@ -214,7 +233,7 @@ b = head("Sheet weight calculator", "Weight equals length × width × thickness 
 <section class="wrap"><h2>Weight of a 1200 × 2440 mm sheet</h2>{table(wt, ["Thickness", "PMMA", "Polycarbonate", "Polystyrene"])}<p class="note">Net sheet weight, without film, pallets or packaging.</p></section>'''
 page("weight-calculator.html", "Acrylic Sheet Weight Calculator and Chart | SUKE Acrylic", "Calculate acrylic, polycarbonate and polystyrene sheet weight by size and thickness, with a chart for 1200 × 2440 mm sheet.", b + cta(), [ORG], "resources", "light", [("Resources", "resources.html"), ("Weight calculator", "weight-calculator.html")])
 
-opt = "".join(f'<option value="{p["slug"]}">{e(p["name"])}</option>' for p in PRODUCTS)
+opt = "".join(f'<option value="{p["slug"]}" data-en="{e(p["name"])}">{e(p["name"])}</option>' for p in PRODUCTS)
 inc = [("sheet", "Sheet", "or what it must do"), ("size", "Thickness and size", "for example 3 mm, 1200 × 2440"), ("pallet", "Quantity", "sheets or tonnes"), ("globe", "Destination", "country and port")]
 b = f'''<section class="wrap mailus"><h1>Email us your project.</h1><div class="addr"><a href="{MAILTO}">{MAIL}</a><button class="btn line copy" data-copy="{MAIL}">Copy address</button></div><p>You will hear from us within 24 hours on working days.</p>
 <ul class="icons dark-i">{"".join(f"<li>{ico(i)}<span><b>{a}</b>{c}</span></li>" for i, a, c in inc)}</ul></section>
@@ -223,14 +242,14 @@ b = f'''<section class="wrap mailus"><h1>Email us your project.</h1><div class="
 <form id="quote" data-mail="{MAIL}" data-wa="{WA}"><p class="note full req">Fields marked <i>*</i> are required.</p><label><span>Company <i>*</i></span><input name="Company" autocomplete="organization" required></label><label><span>Company website or LinkedIn <i>*</i></span><input name="Website" autocomplete="url" required></label><label><span>Your name <i>*</i></span><input name="Name" autocomplete="name" required></label><label><span>Country <i>*</i></span><input name="Country" autocomplete="country-name" required></label><label class="full"><span>Sheet <i>*</i></span><select name="Product" required><option value="">Choose a sheet</option>{opt}</select></label><label class="full"><span>What will you use it for? <i>*</i></span><textarea name="Use" rows="3" required placeholder="The product you make, and where the sheet goes"></textarea></label><label><span>Thickness and size</span><input name="Size"></label><label><span>Likely order quantity</span><input name="Quantity"></label>
 <div class="row full"><button class="btn dark" value="mail">Open as email</button><button class="btn line" value="wa">Open in WhatsApp</button></div><p class="note full">This fills in a message in your own email or WhatsApp. Press send there to reach us.</p></form></div></section>'''
 page("contact.html", "Contact and Samples | SUKE Acrylic", "Email SUKE Acrylic about PMMA, PC and PS sheet, or request a sample for your company.", b, [ORG], "contact", "light", [("Contact", "contact.html")])
-for k, l in LANGS.items():
-    cards = "".join(f'<a class="pcard" href="{p["slug"]}.html" hreflang="en">{img(p["img"] + "-" + p["cover"], n, "", "(max-width:700px) 45vw, 30vw")}<span><b>{n}</b>{t}</span></a>' for p, n, t in zip(PRODUCTS, l["names"], l["lines"], strict=True))
-    b = f'''{head(l["h1"], l["intro"], f'<div class="row"><a class="btn dark" href="mailto:{MAIL}">{l["mail"]}</a><a class="btn line" href="contact.html#sample">{l["quote"]}</a></div>')}
-<section class="wrap two"><h2>{l["facts"]}</h2><dl class="opts wideopts">{"".join(f"<div><dt>{a}</dt><dd>{c}</dd></div>" for a, c in l["f"])}</dl></section>
-<section class="wrap group"><h2>{l["prod"]}</h2><p class="note up">{l["en"]}</p><div class="grid">{cards}</div></section>
-<section class="wrap two"><h2>{l["order"]}</h2><ol class="prose">{"".join(f"<li>{x}</li>" for x in l["s"])}</ol></section>
-<section class="cta"><div class="wrap"><h2>{l["ask"]}</h2><div class="row mt"><a class="btn dark" href="mailto:{MAIL}">{MAIL}</a><a class="btn line" href="https://wa.me/{WA}" rel="noopener">WhatsApp</a></div></div></section>'''
-    page(k + ".html", f'{l["title"]} | SUKE Acrylic', l["intro"], b, [ORG], "", "light", lang=k)
+JOIN = mailto("Sales role: your name", ["Name:", "City and country:", "Languages:", "Industries and buyers you know:", "LinkedIn or CV link:", "How you would like to work with us:", ""])
+fit = [("You know the buyers", "You have contacts among lighting, sign, display or plastics companies."), ("You know a market", "You live there, speak the language and understand how companies buy."), ("You follow through", "You reply quickly, ask good technical questions and stay with an order until it lands.")]
+send = [("Where you are", "City, country and languages"), ("Who you know", "Industries and types of buyer"), ("Your background", "A CV or LinkedIn link"), ("How you want to work", "Employee, agent or distributor")]
+b = head("Sell sheet with us.", "We are looking for sales people who can introduce SUKE acrylic, PC and PS sheet to buyers in their own market.", f'<div class="row"><a class="btn dark" href="{JOIN}">Email us about sales</a></div>') + f'''
+<section class="wrap two"><h2>Who fits</h2><dl class="opts wideopts">{"".join(f"<div><dt>{k}</dt><dd>{v}</dd></div>" for k, v in fit)}</dl></section>
+<section class="wrap two"><h2>What to send</h2><dl class="opts wideopts">{"".join(f"<div><dt>{k}</dt><dd>{v}</dd></div>" for k, v in send)}</dl></section>
+<section class="cta"><div class="wrap"><h2>Know a market we should be in?</h2><p>Tell us about it. We agree the terms with each person before any work starts.</p><div class="row"><a class="btn dark" href="{JOIN}">Email us about sales</a></div></div></section>'''
+page("careers.html", "Careers in Sales | SUKE Acrylic", "Work with SUKE Acrylic in sales. Introduce acrylic, PC and PS sheet made in Nanjing, China, to buyers in your market.", b, [ORG], "careers", "light", [("Careers", "careers.html")])
 for f, t, d in [("privacy", "Privacy", "What SUKE Acrylic does with the details you send us."), ("terms", "Terms of use", "Terms for using the SUKE Acrylic website.")]:
     page(f + ".html", t + " | SUKE Acrylic", d, head(t, "Last updated 30 December 2026.") + f'<section class="wrap"><div class="prose">{(ROOT / "content" / (f + ".html")).read_text("utf8")}</div></section>', [ORG], "", "light", [(t, f + ".html")])
 page("404.html", "Page not found | SUKE Acrylic", "Page not found.", head("This page is not here.", f'Go to the <a href="{SITE}/">home page</a> or <a href="{SITE}/products.html">products</a>.'), cls="light")
@@ -238,9 +257,10 @@ f = OUT / "404.html"; f.write_text(f.read_text("utf8").replace("<head>", f'<head
 
 # ---------- Search engines and AI crawlers
 pub = [p for p in PAGES if p[0] != "404.html"]
-loc = lambda p: f"{SITE}/{'' if p == 'index.html' else p}"
-(OUT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"<url><loc>{loc(p)}</loc>{f'<lastmod>{m}</lastmod>' if m else ''}</url>\n" for p, _, _, m in pub) + "</urlset>\n", "utf8")
+loc = lambda p, d="": f"{SITE}/{d}{'' if p == 'index.html' else p}"
+(OUT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"<url><loc>{loc(p, d)}</loc>{f'<lastmod>{m}</lastmod>' if m else ''}</url>\n" for d in ["", *(k + "/" for k in LANGS)] for p, _, _, m in pub) + "</urlset>\n", "utf8")
 (OUT / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n", "utf8")
-(OUT / "llms.txt").write_text("# SUKE Acrylic\n\n> Manufacturer of extruded PMMA (acrylic), polycarbonate and polystyrene sheet in Nanjing, China. Founded 2013. About 240 tonnes a month. MOQ 1 tonne standard, 3 tonnes custom. Lead time 12–20 days.\n\n## Pages\n\n" + "".join(f"- [{t.split(' | ')[0]}]({loc(p)}): {d}\n" for p, t, d, _ in pub), "utf8")
+(OUT / "llms.txt").write_text("# SUKE Acrylic\n\n> Manufacturer of extruded PMMA (acrylic), polycarbonate and polystyrene sheet in Nanjing, China. Founded 2013. About 240 tonnes a month. MOQ 1 tonne standard, 3 tonnes custom. Lead time 12–20 days.\n\nEvery page below also exists in Spanish (/es/), French (/fr/), Japanese (/ja/) and Simplified Chinese (/zh/) under the same file name.\n\n## Pages\n\n" + "".join(f"- [{t.split(' | ')[0]}]({loc(p)}): {d}\n" for p, t, d, _ in pub), "utf8")
 (OUT / ".nojekyll").write_text("")
-print(f"Built {len(PAGES)} pages into docs/")
+print(f"Built {len(PAGES)} pages into docs/, each in {len(LANGS) + 1} languages")
+for s, ks in MISSING.items(): print(f"NOT TRANSLATED ({', '.join(sorted(ks))}): {s}")

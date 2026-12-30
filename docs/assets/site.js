@@ -6,9 +6,14 @@ bur.onclick=()=>setM(!menu.classList.contains("open"));
 // Hover opens on desktop; tap, click or Enter works everywhere
 const wide=matchMedia("(hover:hover) and (min-width:1001px)");dds.forEach(x=>{let t,at=0;x.d.addEventListener("pointerenter",e=>{if(!wide.matches||e.pointerType!=="mouse")return;clearTimeout(t);t=setTimeout(()=>{shut(x);setD(x,true);at=Date.now()},70)});x.d.addEventListener("pointerleave",e=>{if(!wide.matches||e.pointerType!=="mouse")return;clearTimeout(t);t=setTimeout(()=>setD(x,false),220)});x.b.onclick=()=>{clearTimeout(t);const o=x.p.classList.contains("open");if(o&&Date.now()-at<600)return;shut(x);setD(x,!o)}});
 addEventListener("keydown",e=>{if(e.key==="Escape"){const x=dds.find(x=>x.p.classList.contains("open"));if(x){setD(x,false);x.b.focus()}else setM(false)}});document.addEventListener("click",e=>{if(!e.target.closest(".dd"))shut()});
+// Changing language keeps the page, the address extras and the place on the page
+const T={es:["Copiada","Seleccione y copie la dirección","Reproducir vídeo","Pausar vídeo"],fr:["Copiée","Sélectionnez et copiez l’adresse","Lire la vidéo","Mettre la vidéo en pause"],ja:["コピーしました","アドレスを選択してコピーしてください","動画を再生","動画を一時停止"],zh:["已复制","请手动选择并复制","播放视频","暂停视频"]}[document.documentElement.lang.slice(0,2)]||["Copied","Select and copy the address","Play video","Pause video"];
+const blocks=()=>[...$("main").children,$(".foot")];
+$$(".langs a").forEach(a=>a.addEventListener("click",()=>{const b=blocks();let i=b.findIndex(x=>x.getBoundingClientRect().bottom>80);if(i<0)i=b.length-1;const r=b[i].getBoundingClientRect();try{sessionStorage.setItem("place",JSON.stringify([i,(80-r.top)/r.height,Date.now()]))}catch{}if(location.search&&!a.search)a.search=location.search}));
+try{const p=JSON.parse(sessionStorage.getItem("place")||"null");sessionStorage.setItem("place","null");if(p&&Date.now()-p[2]<15000&&(p[0]>0||p[1]>.05)){const go=()=>{const x=blocks()[p[0]];if(!x)return;const r=x.getBoundingClientRect();scrollTo({top:scrollY+r.top+p[1]*r.height-80,behavior:"instant"})};const end=Date.now()+2500;let on=true;["wheel","touchstart","keydown","pointerdown"].forEach(e=>addEventListener(e,()=>on=false,{once:true,passive:true}));const hold=()=>{if(!on||Date.now()>end)return;go();setTimeout(hold,80)};hold()}}catch{}
 // Hero video: small file on phones, none when the visitor asked for less data or motion
 const v=$(".hero video");if(v){const b=$(".vbtn"),slow=navigator.connection&&navigator.connection.saveData;const load=()=>{if(!v.src)v.src=innerWidth<800?v.dataset.sm:v.dataset.lg};
-const sync=()=>{b.classList.toggle("off",v.paused);b.setAttribute("aria-label",v.paused?"Play video":"Pause video")};let held=calm||slow;b.hidden=false;sync();v.onplay=v.onpause=sync;b.onclick=()=>{load();if(v.paused){held=false;v.play()}else{held=true;v.pause()}};
+const sync=()=>{b.classList.toggle("off",v.paused);b.setAttribute("aria-label",T[v.paused?2:3])};let held=calm||slow;b.hidden=false;sync();v.onplay=v.onpause=sync;b.onclick=()=>{load();if(v.paused){held=false;v.play()}else{held=true;v.pause()}};
 if(!held){load();v.play().catch(()=>{})}new IntersectionObserver(([x])=>{if(held||!v.src)return;x.isIntersecting?v.play().catch(()=>{}):v.pause()}).observe(v)}
 // Light lab: scroll picks the sheet
 const lab=$(".lab");if(lab){const st=$(".stage"),steps=$$(".step"),L=[["0px",0,1],["5px",4,1],["11px",8,1.05],["19px",46,1.35],["38px",93,1.3],["0px",0,1],["0px",0,1]];let cur=-1;
@@ -28,11 +33,11 @@ if(!calm){const io=new IntersectionObserver(([x])=>{if(!x.isIntersecting)return;
 // Footer year
 $$(".yr").forEach(y=>y.textContent=new Date().getFullYear());
 // Copy email address
-const cp=$(".copy");if(cp)cp.onclick=()=>{const done=ok=>{cp.textContent=ok?"Copied":"Select and copy the address";setTimeout(()=>cp.textContent="Copy address",2200)};try{navigator.clipboard.writeText(cp.dataset.copy).then(()=>done(true),()=>done(false))}catch{done(false)}};
+const cp=$(".copy"),cl=cp&&cp.textContent;if(cp)cp.onclick=()=>{const done=ok=>{cp.textContent=T[ok?0:1];setTimeout(()=>cp.textContent=cl,2200)};try{navigator.clipboard.writeText(cp.dataset.copy).then(()=>done(true),()=>done(false))}catch{done(false)}};
 // Weight calculator
 const c=$("#calc");if(c){const n=x=>x.toLocaleString("en-AU",{maximumFractionDigits:x<100?1:0}),f=()=>{const g=k=>+c.elements[k].value||0,k=g("w")*g("l")*g("t")*g("d")/1e6;$("#r1").textContent=n(k)+" kg";$("#r2").textContent=n(k*g("q"))+" kg";$("#r3").textContent=k?Math.floor(1000/k).toLocaleString("en-AU"):"–"};c.oninput=f;c.onsubmit=e=>e.preventDefault();f()}
 // Sample form: fills in the visitor's own email or WhatsApp
 const q=$("#quote");if(q){const u=new URLSearchParams(location.search);[["product","Product"]].forEach(([p,n])=>{const s=q.elements[n],x=u.get(p);if(x&&[...s.options].some(o=>o.value===x))s.value=x});
-q.onsubmit=e=>{e.preventDefault();const t=$$("select,input,textarea",q).filter(x=>x.value).map(x=>`${x.name}: ${x.tagName==="SELECT"?x.selectedOptions[0].text:x.value}`).join("\n"),wa=e.submitter&&e.submitter.value==="wa";
+q.onsubmit=e=>{e.preventDefault();const t=$$("select,input,textarea",q).filter(x=>x.value).map(x=>`${x.name}: ${x.tagName==="SELECT"?(x.selectedOptions[0].dataset.en||x.selectedOptions[0].text):x.value}`).join("\n"),wa=e.submitter&&e.submitter.value==="wa";
 if(wa)window.open(`https://wa.me/${q.dataset.wa}?text=${encodeURIComponent(t)}`,"_blank","noopener");else location.href=`mailto:${q.dataset.mail}?subject=${encodeURIComponent("Sample request: "+q.elements.Company.value)}&body=${encodeURIComponent(t)}`}}
 })();

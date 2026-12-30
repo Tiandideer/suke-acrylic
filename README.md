@@ -4,7 +4,7 @@
 - `content/products.py`：产品资料、FAQ、术语表。
 - `content/resources/`：文章，一篇一个文件。
 - `content/blog/`：Blog 文章，一篇一个文件。
-- `content/languages.py`：西、法、日、中文介绍页。
+- `content/i18n/`：西、法、日、中文翻译。每个页面都有 5 种语言。
 - `build.py`：把内容生成网页。运行 `python3 build.py`。
 
 ## 平时怎么更新
