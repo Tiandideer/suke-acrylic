@@ -16,3 +16,4 @@
 - `content/privacy.html` and `content/terms.html` must stay true: if you add analytics, cookies or a form backend, update them.
 - Email is the preferred contact. Samples go only to companies with a stated use.
 - Check phone width (390 px) and desktop before finishing.
+- All English is Australian: colour, fibre, centre, metre, organise, enquiry, aluminium, grey, mould; dates as 30 December 2026. Never mix in American spelling. Check every new or edited English text for this.
