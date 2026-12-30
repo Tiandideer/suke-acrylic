@@ -25,9 +25,8 @@ const th=$("#thk");if(th){const sv=$(".slab svg"),gl=$("#gl"),draw=t=>{const h=6
 set=()=>{const t=+th.value;draw(t);$(".slab output").textContent=t+" mm";$("#slabkg").textContent=(1.2*2.44*1.19*t).toFixed(1)+" kg"};let touched=false;th.oninput=()=>{touched=true;set()};set();
 sv.onpointermove=e=>{const r=sv.getBoundingClientRect();gl.setAttribute("gradientTransform",`translate(${(e.clientX-r.left)/r.width*570+60} 0)`)};
 if(!calm){const io=new IntersectionObserver(([x])=>{if(!x.isIntersecting)return;io.disconnect();const s=performance.now(),run=n=>{const p=Math.min(1,(n-s)/2200),q=1-(1-p)**3;gl.setAttribute("gradientTransform",`translate(${q*760} 0)`);if(!touched){const t=p<1?3+Math.sin(p*Math.PI)*9:3;draw(t);$(".slab output").textContent=Math.round(t)+" mm";$("#slabkg").textContent=(1.2*2.44*1.19*Math.round(t)).toFixed(1)+" kg";th.value=Math.round(t)}if(p<1)requestAnimationFrame(run)};requestAnimationFrame(run)},{threshold:.6});io.observe(sv)}}
-// Footer year, and factory hours (8:30 in China is 0:30 UTC) shown in Sydney time, daylight saving included
+// Footer year
 $$(".yr").forEach(y=>y.textContent=new Date().getFullYear());
-const sy=$(".syd");if(sy)try{const d=new Date(),at=h=>new Intl.DateTimeFormat("en-GB",{timeZone:"Australia/Sydney",hour:"numeric",minute:"2-digit",hourCycle:"h23"}).format(Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate(),h,30));sy.textContent=at(0)+"–"+at(9)+" Sydney time"}catch{}
 // Copy email address
 const cp=$(".copy");if(cp)cp.onclick=()=>{const done=ok=>{cp.textContent=ok?"Copied":"Select and copy the address";setTimeout(()=>cp.textContent="Copy address",2200)};try{navigator.clipboard.writeText(cp.dataset.copy).then(()=>done(true),()=>done(false))}catch{done(false)}};
 // Weight calculator

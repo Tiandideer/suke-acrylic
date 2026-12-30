@@ -11,7 +11,7 @@
 - Top menu holds only Products, Resources and About. Applications and Blog live in the footer (owner's decision).
 - The amber blue-light sheet is the flagship. On the homepage, do not show transmission for either blue-light sheet.
 - Homepage copy: each line says what the sheet is good at or where it is used. No filler.
-- Say "Nanjing, China", not "Nanjing" alone. Contact hours are shown in Sydney time.
+- Say "Nanjing, China", not "Nanjing" alone. Contact hours are 8:30–17:30 Sydney time, Monday to Friday.
 - The About page map shows coastlines and cities only. Never add country borders.
 - `content/privacy.html` and `content/terms.html` must stay true: if you add analytics, cookies or a form backend, update them.
 - Email is the preferred contact. Samples go only to companies with a stated use.
