@@ -38,3 +38,5 @@
 - [Fabricant de plaques PMMA, PC et PS](https://tiandideer.github.io/suke-acrylic/fr.html): SUKE Acrylic extrude des plaques en PMMA de qualité optique, en polycarbonate et en polystyrène à Nankin, en Chine, pour les fabricants d’éclairage, de présentoirs et d’enseignes.
 - [PMMA・PC・PSシートメーカー](https://tiandideer.github.io/suke-acrylic/ja.html): SUKE Acrylicは中国・南京で、光学グレードのPMMA（アクリル）、ポリカーボネート、ポリスチレンの押出シートを製造しています。照明、ディスプレイ、サインのメーカー様向けです。
 - [PMMA、PC、PS 板材制造商](https://tiandideer.github.io/suke-acrylic/zh.html): 南京苏克光电科技有限公司（SUKE Acrylic）在中国南京生产光学级 PMMA（亚克力）、PC 和 PS 挤出板材，服务于照明、显示和标识制造商。
+- [Privacy](https://tiandideer.github.io/suke-acrylic/privacy.html): What SUKE Acrylic does with the details you send us.
+- [Terms of use](https://tiandideer.github.io/suke-acrylic/terms.html): Terms for using the SUKE Acrylic website.

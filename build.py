@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Builds the SUKE Acrylic website into docs/. Run: python3 build.py"""
-import json, re, sys
+import datetime, json, re, sys
 from html import escape as e
 from pathlib import Path
 ROOT = Path(__file__).parent
@@ -12,6 +12,8 @@ from languages import LANGS
 # Change this one line when the real domain is connected.
 SITE = "https://tiandideer.github.io/suke-acrylic"
 MAIL, TEL_CN, TEL_AU, WA = "sales@suke-acrylic.com", "+86 153 6508 7585", "+61 411 984 116", "61411984116"
+MAP_URL = "https://www.google.com/maps/search/?api=1&amp;query=No.8+Jielin+Road+Lulang+Town+Jiangning+District+Nanjing"
+YEAR = datetime.date.today().year  # site.js keeps it current between builds
 ADDR = "No. 8 Jielin Road, Huatang Community, Lulang Town, Jiangning District, Nanjing, Jiangsu Province, China"
 OUT = ROOT / "docs"
 BY = {p["slug"]: p for p in PRODUCTS}
@@ -59,16 +61,16 @@ def nav(r, here, lang="en"):
 
 def footer(r):
     def col(t, ls): return f"<div><h2>{t}</h2>" + "".join(f'<a href="{h if ":" in h else r + h}">{x}</a>' for h, x in ls) + "</div>"
-    return f'''<footer class="foot"><div class="wrap"><div class="cols"><img src="{r}assets/img/logo-white.webp" width="58" height="44" alt="SUKE Acrylic" loading="lazy">
+    return f'''<footer class="foot"><div class="wrap"><div class="cols"><div class="fbrand"><img src="{r}assets/img/logo-white.webp" width="58" height="44" alt="" loading="lazy"><b>SUKE Acrylic</b><p>PMMA, PC and PS sheet, made in Nanjing, China.</p></div>
 {col("Products", [(p["slug"] + ".html", p["short"]) for p in PRODUCTS[:9]])}
 {col("Materials", [("clear-pmma-sheet.html", "PMMA"), ("polycarbonate-pc-sheet.html", "Polycarbonate (PC)"), ("polystyrene-ps-sheet.html", "Polystyrene (PS)"), ("technical-data.html", "Compare all")])}
 {col("Applications", [("applications.html#" + i, t) for i, t, *_ in APPS])}
 {col("Resources", [("blog.html", "Blog"), ("resources.html", "Guides"), ("weight-calculator.html", "Weight calculator"), ("technical-data.html", "Technical data"), ("glossary.html", "Glossary"), ("faq.html", "FAQ")])}
 {col("Company", [("about.html", "About"), ("contact.html", "Contact"), ("contact.html#sample", "Request samples"), (MAILTO, "Email sales")])}
 </div><p class="big">The sheet that<br>shapes the light.</p>
-<div class="legal"><p>Nanjing Suke Photoelectric Technology Co., Ltd.<br>{ADDR}</p><p>{TEL_CN}<br>{TEL_AU}</p><p>© 2026 SUKE Acrylic</p></div></div></footer>'''
+<div class="legal"><p>Nanjing Suke Photoelectric Technology Co., Ltd.<br>{ADDR}</p><p>Australia <a href="tel:{TEL_AU.replace(" ", "")}">{TEL_AU}</a><br>China <a href="tel:{TEL_CN.replace(" ", "")}">{TEL_CN}</a></p><p>© <span class="yr">{YEAR}</span> SUKE Acrylic<br><a href="{r}privacy.html">Privacy</a> <a href="{r}terms.html">Terms of use</a></p></div></div></footer>'''
 
-ORG = {"@type": "Organization", "@id": SITE + "/#org", "name": "SUKE Acrylic", "legalName": "Nanjing Suke Photoelectric Technology Co., Ltd.", "url": SITE + "/", "logo": SITE + "/assets/img/favicon.png", "foundingDate": "2013", "email": MAIL, "telephone": TEL_CN,
+ORG = {"@type": "Organization", "@id": SITE + "/#org", "name": "SUKE Acrylic", "legalName": "Nanjing Suke Photoelectric Technology Co., Ltd.", "url": SITE + "/", "logo": SITE + "/assets/img/favicon.png", "foundingDate": "2013", "email": MAIL, "telephone": [TEL_CN, TEL_AU],
        "description": "Manufacturer of extruded PMMA (acrylic), polycarbonate and polystyrene sheet in Nanjing, China.",
        "address": {"@type": "PostalAddress", "streetAddress": "No. 8 Jielin Road, Huatang Community, Lulang Town, Jiangning District", "addressLocality": "Nanjing", "addressRegion": "Jiangsu", "addressCountry": "CN"}}
 
@@ -129,12 +131,12 @@ def spectrum(b): return f'<div class="spec" aria-hidden="true"><i style="left:{(
 steps = "".join(f'<article class="step" data-i="{i}"><h3>{n.replace("blue-light", "<span class=nb>blue-light</span>")}</h3><p>{t}</p><dl>{"".join(f"<div><dt>{k}</dt><dd>{v}</dd></div>" for k, v in d)}</dl>{spectrum(b)}<a class="go" href="{s}.html" aria-label="View {n}">View sheet</a></article>' for i, (s, n, t, d, b) in enumerate(LAB))
 orbit = ["pmma-diffuser-app-1", "light-guide-app-5", "clear-pmma-app-4", "coloured-pmma-app-2", "polycarbonate-pc-app-1", "opal-pmma-diffuser-app-2", "clear-pmma-app-2", "coloured-pmma-app-1", "pmma-diffuser-app-4", "light-guide-app-3"]
 home = f'''<section class="hero"><video muted loop playsinline preload="none" poster="assets/media/hero-poster.webp" data-lg="assets/media/hero-1080.mp4" data-sm="assets/media/hero-540.mp4" aria-hidden="true"></video>
-<div class="hero-t"><h1>The sheet that shapes the light.</h1><p>SUKE extrudes optical-grade PMMA, PC and PS sheet in Nanjing for lighting, display and signage makers worldwide.</p><div class="row"><a class="btn white" href="contact.html">Email us</a><a class="btn glass" href="products.html">View products</a></div></div>
+<div class="hero-t"><h1>The sheet that shapes the light.</h1><p>SUKE extrudes optical-grade PMMA, PC and PS sheet in Nanjing, China, for lighting, display and signage makers worldwide.</p><div class="row"><a class="btn white" href="contact.html">Email us</a><a class="btn glass" href="products.html">View products</a></div></div>
 <button class="vbtn" aria-label="Pause video" hidden></button></section>
 <section class="lab" aria-labelledby="labh"><div class="lab-in"><div class="lab-head"><h2 id="labh">Same LEDs. Different sheet.</h2></div>
 <a class="stage" href="{LAB[0][0]}.html" tabindex="-1" aria-hidden="true"><div class="leds"></div><div class="sheet"><div class="leds in"></div><div class="veil"></div><span class="badge"></span></div></a>
 <div class="steps">{steps}</div><p class="note">Illustration of typical behaviour. Test a sample in your own fitting.</p></div></section>
-<section class="stack navy plant"><div class="wrap"><div class="plant-in"><div><h2>About 240 tonnes a month.</h2><p>Extruded in Nanjing since 2013.</p></div>
+<section class="stack navy plant"><div class="wrap"><div class="plant-in"><div><h2>About 240 tonnes a month.</h2><p>Extruded in Nanjing, China since 2013.</p></div>
 <div class="slab"><svg viewBox="0 0 570 330" role="img" aria-label="Acrylic sheet, 2440 by 1200 mm"><defs><linearGradient id="gl" gradientUnits="userSpaceOnUse" x1="-160" y1="0" x2="40" y2="70"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
 <polygon class="f1"/><polygon class="f2"/><polygon class="f0" points="210,20 540,115 360,210 30,115"/><polygon points="210,20 540,115 360,210 30,115" fill="url(#gl)"/><g class="dim"><text class="d1">2440 mm</text><text class="d2">1200 mm</text></g></svg>
 <label for="thk"><span>Drag to change thickness</span><output for="thk">3 mm</output></label><input id="thk" type="range" min="1" max="12" step="1" value="3"><p><b id="slabkg">10.5 kg</b> per PMMA sheet</p></div></div>
@@ -175,13 +177,19 @@ for i, t, l, ps, ims, txt in APPS:
     b += f'<section class="wrap appl" id="{i}"><div class="split"><h2>{t}</h2><p>{l}</p></div><div class="trio">{"".join(f"<figure>{img(n, c)}<figcaption>{c}</figcaption></figure>" for n, c in ims)}</div><div class="two"><p>{txt}</p><p class="pl">{"".join(f"""<a href="{s}.html">{e(BY[s]["name"])}</a>""" for s in ps)}</p></div></section>'
 page("applications.html", "Acrylic Sheet Applications | SUKE Acrylic", "Which acrylic, PC or PS sheet to use for lighting, signage, displays, architecture and protection.", b + '<p class="wrap note">Images show typical applications.</p>' + cta(), [ORG], "applications", "light", [("Applications", "applications.html")])
 
-caps = [("Heating and melting", "Controlled heating melts the resin evenly, which keeps extrusion stable."), ("Forming and finishing", "The sheet is extruded and cooled to a smooth or textured surface."), ("Calibration and inspection", "Thickness is monitored in line as the sheet runs."), ("Stacking and packing", "Sheets are stacked by batch and packed on pallets for shipping.")]
-b = head("Plastic sheet, made in Nanjing since 2013.", "Nanjing Suke Photoelectric Technology Co., Ltd. extrudes sheet for lighting, display and sign makers. Overseas, we trade as SUKE Acrylic.") + f'''
-<div class="wrap wide">{img("factory", "The SUKE factory entrance in Nanjing", "", "95vw", False)}</div>
+CITIES = [("Beijing", 116.4, 39.9, ""), ("Seoul", 127, 37.55, ""), ("Tokyo", 139.7, 35.7, "l"), ("Shanghai", 121.47, 31.23, ""), ("Hong Kong", 114.17, 22.3, "")]
+def locator():
+    """Map drawn from Natural Earth coastlines (public domain). Coastlines only: do not add country borders."""
+    pos = lambda x, y: f"left:{(x - 104) / 42 * 100:.1f}%;top:{(44 - y) / 24 * 100:.1f}%"
+    pts = "".join(f'<span class="city {c}" style="{pos(x, y)}">{n}</span>' for n, x, y, c in CITIES)
+    return f'''<a class="map" href="{MAP_URL}" target="_blank" rel="noopener" aria-label="Open the factory address in Google Maps">{(ROOT / "content/map.svg").read_text("utf8")}{pts}<span class="here" style="{pos(118.78, 32.06)}"><b>Nanjing, China</b></span><span class="open go">Open in Google Maps</span></a>'''
+caps = [("heating", "Heating and melting", "Controlled heating melts the resin evenly, which keeps extrusion stable."), ("forming", "Forming and finishing", "The sheet is extruded and cooled to a smooth or textured surface."), ("calibration", "Calibration and inspection", "Thickness is monitored in line as the sheet runs."), ("packing", "Stacking and packing", "Sheets are stacked by batch and packed on pallets for shipping.")]
+b = head("Plastic sheet, made in Nanjing, China since 2013.", "Nanjing Suke Photoelectric Technology Co., Ltd. extrudes sheet for lighting, display and sign makers. Overseas, we trade as SUKE Acrylic.") + f'''
+<div class="wrap wide">{img("factory", "The SUKE factory entrance in Nanjing, China", "", "95vw", False)}</div>
 <section class="wrap two"><h2>What we do</h2><div class="prose"><p>We extrude PMMA sheet and also produce PC and PS sheet for industrial and optical use. Monthly capacity is about 240 tonnes.</p><p>Raw material comes from optical-grade suppliers such as Sumitomo and Mitsubishi. Batch control keeps thickness and optical performance consistent from one order to the next.</p><p>We export to North America, Europe and Japan, with long experience in full-container shipments.</p></div></section>
-<section class="wrap two"><h2>How sheet is made</h2><ol class="proc">{"".join(f"<li><h3>{k}</h3><p>{v}</p></li>" for k, v in caps)}</ol></section>
-<section class="wrap two"><h2>Visit the factory</h2><div class="prose"><p>Customers are welcome for audits and technical discussions. Please contact us first to arrange a time.</p><p>{ADDR}</p><p><a href="https://www.google.com/maps/search/?api=1&amp;query=Nanjing+Jiangning+Lulang+Jielin+Road+8" rel="noopener">Open in Google Maps</a></p></div></section>'''
-page("about.html", "About SUKE Acrylic | Nanjing Sheet Manufacturer", "Nanjing Suke Photoelectric Technology Co., Ltd. has made extruded PMMA, PC and PS sheet since 2013, with capacity of about 240 tonnes a month.", b + cta(), [ORG], "about", "light", [("About", "about.html")])
+<section class="wrap two"><h2>How sheet is made</h2><ol class="proc">{"".join(f"""<li><img src="assets/img/make-{i}.webp" width="200" height="200" alt="{k} at the SUKE factory" loading="lazy"><div><h3>{k}</h3><p>{v}</p></div></li>""" for i, k, v in caps)}</ol></section>
+<section class="wrap visit"><div><h2>Visit the factory</h2><div class="prose"><p>Nanjing is in eastern China, about 270 km from Shanghai.</p><p>Customers are welcome for audits and technical discussions. Please contact us first to arrange a time.</p><p>{ADDR}</p></div></div>{locator()}</section>'''
+page("about.html", "About SUKE Acrylic | Sheet Manufacturer in Nanjing, China", "Nanjing Suke Photoelectric Technology Co., Ltd. has made extruded PMMA, PC and PS sheet since 2013, with capacity of about 240 tonnes a month.", b + cta(), [ORG], "about", "light", [("About", "about.html")])
 
 tools = [("weight-calculator", "Weight calculator", "Sheet and order weight by material, size and thickness."), ("technical-data", "Technical data", "Every sheet compared in one table."), ("glossary", "Glossary", "Plain meanings for haze, LGP and other terms."), ("faq", "FAQ", "MOQ, lead time, samples and processing.")]
 b = head("Resources", "Practical guides and tools for choosing, testing and ordering plastic sheet.") + f'<section class="wrap"><div class="grid g2">{"".join(acard(a) for a in ARTS)}</div></section><section class="wrap group"><h2>Tools and reference</h2><div class="tools">{"".join(f"""<a href="{h}.html"><b>{t}</b><span>{d}</span></a>""" for h, t, d in tools)}</div></section>'
@@ -210,7 +218,7 @@ opt = "".join(f'<option value="{p["slug"]}">{e(p["name"])}</option>' for p in PR
 inc = [("sheet", "Sheet", "or what it must do"), ("size", "Thickness and size", "for example 3 mm, 1200 × 2440"), ("pallet", "Quantity", "sheets or tonnes"), ("globe", "Destination", "country and port")]
 b = f'''<section class="wrap mailus"><h1>Email us your project.</h1><div class="addr"><a href="{MAILTO}">{MAIL}</a><button class="btn line copy" data-copy="{MAIL}">Copy address</button></div><p>You will hear from us within 24 hours on working days.</p>
 <ul class="icons dark-i">{"".join(f"<li>{ico(i)}<span><b>{a}</b>{c}</span></li>" for i, a, c in inc)}</ul></section>
-<section class="wrap reach"><div><h2>Prefer to talk?</h2><dl class="opts"><div><dt>WhatsApp</dt><dd><a class="go" href="https://wa.me/{WA}" rel="noopener">{TEL_AU}</a><small>Australia</small></dd></div><div><dt>Phone</dt><dd><a class="go" href="tel:{TEL_CN.replace(" ", "")}">{TEL_CN}</a><small>China</small></dd></div><div><dt>Hours</dt><dd>Monday to Friday, 8:30–17:30 (UTC+8)</dd></div><div><dt>Factory</dt><dd>{ADDR}</dd></div></dl></div>
+<section class="wrap reach"><div><h2>Prefer to talk?</h2><dl class="opts"><div><dt>WhatsApp</dt><dd><a class="go" href="https://wa.me/{WA}" rel="noopener">{TEL_AU}</a><small>Australia</small></dd></div><div><dt>Phone</dt><dd class="tels"><span><a class="go" href="tel:{TEL_AU.replace(" ", "")}">{TEL_AU}</a><small>Australia</small></span><span><a class="go" href="tel:{TEL_CN.replace(" ", "")}">{TEL_CN}</a><small>China</small></span></dd></div><div><dt>Hours</dt><dd>Monday to Friday<br><span class="syd">8:30–17:30 China time</span></dd></div><div><dt>Factory</dt><dd>{ADDR}<br><a class="go" href="{MAP_URL}" target="_blank" rel="noopener">Open in Google Maps</a></dd></div></dl></div>
 <div id="sample"><h2>Request a sample</h2><p class="lead">We send samples to companies with a real product in mind. Tell us who you are and how you will use the sheet.</p>
 <form id="quote" data-mail="{MAIL}" data-wa="{WA}"><p class="note full req">Fields marked <i>*</i> are required.</p><label><span>Company <i>*</i></span><input name="Company" autocomplete="organization" required></label><label><span>Company website or LinkedIn <i>*</i></span><input name="Website" autocomplete="url" required></label><label><span>Your name <i>*</i></span><input name="Name" autocomplete="name" required></label><label><span>Country <i>*</i></span><input name="Country" autocomplete="country-name" required></label><label class="full"><span>Sheet <i>*</i></span><select name="Product" required><option value="">Choose a sheet</option>{opt}</select></label><label class="full"><span>What will you use it for? <i>*</i></span><textarea name="Use" rows="3" required placeholder="The product you make, and where the sheet goes"></textarea></label><label><span>Thickness and size</span><input name="Size"></label><label><span>Likely order quantity</span><input name="Quantity"></label>
 <div class="row full"><button class="btn dark" value="mail">Open as email</button><button class="btn line" value="wa">Open in WhatsApp</button></div><p class="note full">This fills in a message in your own email or WhatsApp. Press send there to reach us.</p></form></div></section>'''
@@ -223,6 +231,8 @@ for k, l in LANGS.items():
 <section class="wrap two"><h2>{l["order"]}</h2><ol class="prose">{"".join(f"<li>{x}</li>" for x in l["s"])}</ol></section>
 <section class="cta"><div class="wrap"><h2>{l["ask"]}</h2><div class="row mt"><a class="btn dark" href="mailto:{MAIL}">{MAIL}</a><a class="btn line" href="https://wa.me/{WA}" rel="noopener">WhatsApp</a></div></div></section>'''
     page(k + ".html", f'{l["title"]} | SUKE Acrylic', l["intro"], b, [ORG], "", "light", lang=k)
+for f, t, d in [("privacy", "Privacy", "What SUKE Acrylic does with the details you send us."), ("terms", "Terms of use", "Terms for using the SUKE Acrylic website.")]:
+    page(f + ".html", t + " | SUKE Acrylic", d, head(t, "Last updated 30 December 2026.") + f'<section class="wrap"><div class="prose">{(ROOT / "content" / (f + ".html")).read_text("utf8")}</div></section>', [ORG], "", "light", [(t, f + ".html")])
 page("404.html", "Page not found | SUKE Acrylic", "Page not found.", head("This page is not here.", f'Go to the <a href="{SITE}/">home page</a> or <a href="{SITE}/products.html">products</a>.'), cls="light")
 f = OUT / "404.html"; f.write_text(f.read_text("utf8").replace("<head>", f'<head><base href="{SITE}/">', 1).replace("<meta name=\"description\"", '<meta name="robots" content="noindex"><meta name="description"', 1), "utf8")
 
