@@ -13,7 +13,7 @@ from i18n import LANGS, MISSING, translate
 SITE = "https://tiandideer.github.io/suke-acrylic"
 MAIL, TEL_CN, TEL_AU, WA = "sales@suke-acrylic.com", "+86 153 6508 7585", "+61 411 984 116", "61411984116"
 MAP_URL = "https://www.google.com/maps/search/?api=1&amp;query=No.8+Jielin+Road+Lulang+Town+Jiangning+District+Nanjing"
-YEAR = datetime.date.today().year  # site.js keeps it current between builds
+YEAR = max(2027, datetime.date.today().year)  # site.js keeps it current between builds
 ADDR = "No. 8 Jielin Road, Huatang Community, Lulang Town, Jiangning District, Nanjing, Jiangsu Province, China"
 OUT = ROOT / "docs"
 BY = {p["slug"]: p for p in PRODUCTS}

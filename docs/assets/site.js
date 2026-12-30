@@ -31,7 +31,7 @@ set=()=>{const t=+th.value;draw(t);$(".slab output").textContent=t+" mm";$("#sla
 sv.onpointermove=e=>{const r=sv.getBoundingClientRect();gl.setAttribute("gradientTransform",`translate(${(e.clientX-r.left)/r.width*570+60} 0)`)};
 if(!calm){const io=new IntersectionObserver(([x])=>{if(!x.isIntersecting)return;io.disconnect();const s=performance.now(),run=n=>{const p=Math.min(1,(n-s)/2200),q=1-(1-p)**3;gl.setAttribute("gradientTransform",`translate(${q*760} 0)`);if(!touched){const t=p<1?3+Math.sin(p*Math.PI)*9:3;draw(t);$(".slab output").textContent=Math.round(t)+" mm";$("#slabkg").textContent=(1.2*2.44*1.19*Math.round(t)).toFixed(1)+" kg";th.value=Math.round(t)}if(p<1)requestAnimationFrame(run)};requestAnimationFrame(run)},{threshold:.6});io.observe(sv)}}
 // Footer year
-$$(".yr").forEach(y=>y.textContent=new Date().getFullYear());
+$$(".yr").forEach(y=>y.textContent=Math.max(2027,new Date().getFullYear()));
 // Copy email address
 const cp=$(".copy"),cl=cp&&cp.textContent;if(cp)cp.onclick=()=>{const done=ok=>{cp.textContent=T[ok?0:1];setTimeout(()=>cp.textContent=cl,2200)};try{navigator.clipboard.writeText(cp.dataset.copy).then(()=>done(true),()=>done(false))}catch{done(false)}};
 // Weight calculator
