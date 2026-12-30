@@ -6,7 +6,7 @@ COMMON = [
     ("Refractive index", "1.49"),
     ("Operating temperature", "-20 °C to 80 °C"),
     ("Heat distortion temperature", "90–100 °C"),
-    ("Thickness tolerance", "Within ±0.10 mm"),
+    ("Thickness tolerance", "Within ±0.05 mm"),
 ]
 SIZE = ("Size", "1200 × 2440 mm standard, or cut to size")
 T12 = ("Thickness", "1–12 mm")
@@ -81,7 +81,7 @@ PRODUCTS = [
   body="Compared with PMMA, PC has higher impact resistance, better heat and flame resistance, and more flexibility. SUKE supplies transparent and light-diffusing grades.",
   features=[("High impact strength","Lower risk of cracking or breakage."),("Cold bends","Forms curves at room temperature without heating."),("Heat and flame resistance","Improved over PMMA."),("Easy to fabricate","Cut, drill or thermoform.")],
   options=[T12,SIZE,("Surface","Glossy or frosted"),("Diffusion","Several transmission and haze levels")],
-  specs=[("Light transmittance","50–75%, diffuser grades"),("Density","1.20 g/cm³"),("Refractive index","1.58"),("Operating temperature","-40 °C to 120 °C"),("Heat distortion temperature","≥ 130 °C"),("Thickness tolerance","Within ±0.10 mm")],
+  specs=[("Light transmittance","50–75%, diffuser grades"),("Density","1.20 g/cm³"),("Refractive index","1.58"),("Operating temperature","-40 °C to 120 °C"),("Heat distortion temperature","≥ 130 °C"),("Thickness tolerance","Within ±0.05 mm")],
   apps=[(1,"Industrial protection"),(2,"Daylighting systems"),(3,"Bus shelters")], n=2, cover="about-1"),
  dict(slug="polystyrene-ps-sheet", img="polystyrene-ps", name="Polystyrene (PS) Sheet", short="Polystyrene (PS)", series="Polystyrene",
   line="Economical light diffusion for indoor use.",
@@ -89,7 +89,7 @@ PRODUCTS = [
   body="Low moisture absorption helps it stay flat and stable. For outdoor use, choose PMMA or PC instead.",
   features=[("Cost effective","Balances optical performance and price."),("Lightweight","Lower density than PMMA or PC."),("Dimensionally stable","Low moisture absorption."),("Easy to fabricate","Cut, punch or thermoform.")],
   options=[T12,SIZE,("Surface","Glossy or frosted"),("Diffusion","Several transmission and haze levels")],
-  specs=[("Light transmittance","45–55%, diffuser grades"),("Density","1.05 g/cm³"),("Refractive index","1.59"),("Vicat softening temperature","≈ 102 °C"),("Heat distortion temperature","≈ 83 °C"),("Thickness tolerance","Within ±0.10 mm")],
+  specs=[("Light transmittance","45–55%, diffuser grades"),("Density","1.05 g/cm³"),("Refractive index","1.59"),("Vicat softening temperature","≈ 102 °C"),("Heat distortion temperature","≈ 83 °C"),("Thickness tolerance","Within ±0.05 mm")],
   apps=[(1,"Panel lighting"),(2,"Backlighting"),(3,"Retail displays"),(4,"Signage")], n=2, cover="about-1"),
 ]
 
@@ -102,7 +102,7 @@ FAQ = [
  ("Is the sheet suitable for outdoor use?","Many SUKE PMMA sheets have good weather resistance and UV stability, so they suit outdoor signs, light boxes and architectural use. Polystyrene is recommended for indoor use."),
  ("Does the sheet come with protective film?","Yes. All sheets are supplied with protective film on both sides to prevent scratches in transport and processing."),
  ("Can the sheets be cut, drilled and formed?","Yes. Most PMMA, PC and PS sheets can be cut, drilled, engraved, thermoformed, bonded and CNC machined."),
- ("What is the thickness tolerance?","Standard thickness tolerance is controlled within ±0.10 mm. Ask for the technical data for your grade."),
+ ("What is the thickness tolerance?","Standard thickness tolerance is controlled within ±0.05 mm. Ask for the technical data for your grade."),
  ("Can acrylic replace tempered glass?","Often, in display, lighting and signage, where lower weight helps. For structural or safety-critical installations, the material must be assessed against the project's requirements and local code."),
  ("Where does SUKE export?","SUKE exports to North America, Europe and Japan, with experience in full-container shipments and export documentation."),
 ]
