@@ -1,6 +1,6 @@
 # SUKE Acrylic
 
-> Manufacturer of extruded PMMA (acrylic), polycarbonate and polystyrene sheet in Nanjing, China. Founded 2013. About 240 tonnes a month. MOQ 1 tonne standard, 3 tonnes custom. Lead time 12–20 days.
+> Manufacturer of extruded PMMA (acrylic), polycarbonate and polystyrene sheet in Nanjing, China. Founded 2013. Capacity 600 tonnes a year. MOQ 1 tonne standard, 3 tonnes custom. Lead time 12–20 days.
 
 Every page below also exists in Spanish (/es/), French (/fr/), Japanese (/ja/) and Simplified Chinese (/zh/) under the same file name.
 
@@ -20,7 +20,7 @@ Every page below also exists in Spanish (/es/), French (/fr/), Japanese (/ja/) a
 - [Polycarbonate (PC) Sheet](https://tiandideer.github.io/suke-acrylic/polycarbonate-pc-sheet.html): Polycarbonate sheet is a tough engineering plastic for parts that must take impact or heat. It works from -40 °C to 120 °C and can be cold bent at room temperature.
 - [Polystyrene (PS) Sheet](https://tiandideer.github.io/suke-acrylic/polystyrene-ps-sheet.html): Polystyrene sheet is a light, cost-effective plastic for indoor lighting, displays and signs. SUKE supplies transparent and light-diffusing grades.
 - [Acrylic Sheet Applications](https://tiandideer.github.io/suke-acrylic/applications.html): Which acrylic, PC or PS sheet to use for lighting, signage, displays, architecture and protection.
-- [About SUKE Acrylic](https://tiandideer.github.io/suke-acrylic/about.html): Nanjing Suke Photoelectric Technology Co., Ltd. has made extruded PMMA, PC and PS sheet since 2013, with capacity of about 240 tonnes a month.
+- [About SUKE Acrylic](https://tiandideer.github.io/suke-acrylic/about.html): Nanjing Suke Photoelectric Technology Co., Ltd. has made extruded PMMA, PC and PS sheet since 2013, with capacity of 600 tonnes a year.
 - [Guides and Tools for Acrylic Sheet](https://tiandideer.github.io/suke-acrylic/resources.html): Guides, a weight calculator, technical data and a glossary for buyers of acrylic, PC and PS sheet.
 - [Blog: Acrylic Science and Applications](https://tiandideer.github.io/suke-acrylic/blog.html): Plain-English articles on acrylic sheet: how it is made, recycled and used in new lighting and display technology.
 - [PMMA vs polycarbonate vs polystyrene: which sheet to choose](https://tiandideer.github.io/suke-acrylic/resources/pmma-vs-polycarbonate-vs-polystyrene.html): Choose PMMA for clarity and outdoor life, PC for impact and heat, and PS for low-cost indoor diffusion.
